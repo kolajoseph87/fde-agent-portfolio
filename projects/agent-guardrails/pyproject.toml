@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-guardrails"
+version = "0.1.0"
+description = "Reusable security controls for AI agents: input and output guards, deny-by-default tool policy, human approvals, tamper-evident audit log."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Kola Olatunde" }]
+dependencies = ["pydantic>=2.8,<3"]
+keywords = ["ai-agents", "llm-security", "prompt-injection", "guardrails", "owasp"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Source = "https://github.com/kolajoseph87/agent-guardrails"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_guardrails"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-p no:cacheprovider --import-mode=importlib"
