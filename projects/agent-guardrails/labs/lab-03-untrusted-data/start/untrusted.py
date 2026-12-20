@@ -6,12 +6,10 @@ Fill in every TODO. Run the tests with:
 
 from __future__ import annotations
 
-import html
-import json
 from typing import Any
 
 # You built this in Lesson 02. Here we use the finished version from the package.
-from agent_guardrails.input_guard import InputGuard, normalize
+from agent_guardrails.input_guard import InputGuard
 
 REMOVED = "[REMOVED: possible hidden instructions]"
 
