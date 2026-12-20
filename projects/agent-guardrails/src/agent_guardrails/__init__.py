@@ -3,4 +3,6 @@
 from .input_guard import DEFAULT_INJECTION_PATTERNS, GuardError, InputGuard, normalize
 
 __version__ = "0.1.0"
+from .audit import AuditLog, stdout_sink
+from .policy import Approval, ApprovalStore, CallResult, MemoryApprovalStore, PolicyError, StrictArgs, Tool, ToolPolicy
 from .untrusted import REMOVED, sanitize, wrap_untrusted
