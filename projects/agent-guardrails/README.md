@@ -54,10 +54,11 @@ flowchart LR
 git clone https://github.com/kolajoseph87/agent-guardrails.git && cd agent-guardrails
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e . pytest
-python labs/lab-09-put-it-together/solution/agent.py     # the full agent, every attack stopped
-python -m pytest -q                                                # 42 package tests
-LAB_SOLUTION=1 python -m pytest labs -q                            # 49 lab tests
+python labs/lab-09-put-it-together/solution/agent.py
+python -m pytest -q
+LAB_SOLUTION=1 python -m pytest labs -q
 ```
+The first command runs the full agent and shows every attack being stopped. Then you should see `42 passed` (package tests) and `49 passed` (lab tests). Use Python 3.11 or newer.
 
 ## Use it in your own agent
 ```python
