@@ -63,7 +63,7 @@ Every test should pass.
 ```bash
 python -m agent_platform check examples/snapshot-platform
 ```
-You should see `30 of 30 checks OK`.
+You should see `31 of 31 checks OK`.
 
 ## How every lesson works
 | Step | What you do |

@@ -7,6 +7,7 @@ from agent_platform.containerapp import check_app
 from agent_platform.keyvault import check_keyvault
 from agent_platform.logs import check_vault_audit, check_workspace
 from agent_platform.network import check_environment, check_vnet
+from agent_platform.privatedns import check_vault_dns
 from agent_platform.registry import check_registry
 from agent_platform.roles import check_app_roles
 
@@ -217,3 +218,16 @@ def test_ids_compared_without_case(good, fails):
     for a in good["roles"]:
         a["scope"] = a["scope"].upper()
     assert fails(check_app_roles("helpdesk-agent", good["roles"], v, r)) == set()
+
+
+# ---------- private DNS ----------
+
+
+def test_vault_dns():
+    good = [{"name": "kv-a", "aRecords": [{"ipv4Address": "10.60.0.36"}]}]
+    assert check_vault_dns(good, "KV-A", "10.60.0.32/28")[0].ok
+    assert not check_vault_dns([], "kv-a", "10.60.0.32/28")[0].ok
+    assert not check_vault_dns([{"name": "kv-b", "aRecords": [{"ipv4Address": "10.60.0.36"}]}], "kv-a", "10.60.0.32/28")[0].ok
+    assert not check_vault_dns([{"name": "kv-a", "aRecords": [{"ipv4Address": "20.1.2.3"}]}], "kv-a", "10.60.0.32/28")[0].ok
+    assert not check_vault_dns(good, "", "10.60.0.32/28")[0].ok
+    assert not check_vault_dns(good, "kv-a", "not-a-range")[0].ok

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "kv-helpdesk-9f3e21",
+    "type": "Microsoft.Network/privateDnsZones/A",
+    "aRecords": [
+      {
+        "ipv4Address": "10.40.1.4"
+      }
+    ],
+    "ttl": 10
+  }
+]

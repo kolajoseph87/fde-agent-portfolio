@@ -45,6 +45,7 @@ if [ -n "$KV_NAME" ]; then
   az keyvault show -n "$KV_NAME" > "$OUT/keyvault.json"
   VAULT_ID="$(jq -r .id "$OUT/keyvault.json")"
   az monitor diagnostic-settings list --resource "$VAULT_ID" > "$OUT/keyvault-diagnostics.json"
+  az network private-dns record-set a list -g "$CHECK_RG" -z "$KV_DNS_ZONE" > "$OUT/keyvault-dns.json" 2>/dev/null || true
 fi
 REGISTRY_ID="$(jq -r '.id // ""' "$OUT/registry.json" 2>/dev/null || true)"
 

@@ -112,6 +112,12 @@ def test_min_replicas_one_only_in_the_test_helper():
     assert "trap turn_off EXIT" in text(SCRIPTS / "app-test.sh")
 
 
+def test_platform_up_proves_the_vault_dns_record():
+    body = text(SCRIPTS / "platform-up.sh")
+    assert "dns-zone-group list" in body and "record-set a show" in body
+    assert "dns-zone-group show" not in body, "show can say OK when the zone group is missing"
+
+
 def test_every_runnable_script_checks_the_subscription():
     for p in RUNNABLE:
         assert "use_portfolio_subscription" in text(p), p.name

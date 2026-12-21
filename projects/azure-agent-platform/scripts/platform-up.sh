@@ -92,9 +92,23 @@ exists az network private-dns zone show -g "$RG" -n "$KV_DNS_ZONE" || \
   az network private-dns zone create -g "$RG" -n "$KV_DNS_ZONE" -o none
 exists az network private-dns link vnet show -g "$RG" -z "$KV_DNS_ZONE" -n kv-dns-link || \
   az network private-dns link vnet create -g "$RG" -z "$KV_DNS_ZONE" -n kv-dns-link -v "$VNET" -e false -o none
-exists az network private-endpoint dns-zone-group show -g "$RG" --endpoint-name "pe-$KV" -n kv-zone-group || \
+# "show" can answer OK even when the zone group is missing, so count it with "list" instead.
+ZONE_GROUPS="$(az network private-endpoint dns-zone-group list -g "$RG" --endpoint-name "pe-$KV" \
+  --query "length([?name=='kv-zone-group'])" -o tsv)"
+if [ "$ZONE_GROUPS" != "1" ]; then
   az network private-endpoint dns-zone-group create -g "$RG" --endpoint-name "pe-$KV" -n kv-zone-group \
     --private-dns-zone "$KV_DNS_ZONE" --zone-name vault -o none
+fi
+# Prove it: the vault name must point to a private IP in the endpoint subnet. Without it, apps cannot find the vault.
+KV_PRIVATE_IP=""
+for _ in 1 2 3 4 5 6; do
+  KV_PRIVATE_IP="$(az network private-dns record-set a show -g "$RG" -z "$KV_DNS_ZONE" -n "$KV" \
+    --query "aRecords[0].ipv4Address" -o tsv 2>/dev/null || true)"
+  [ -n "$KV_PRIVATE_IP" ] && break
+  sleep 10
+done
+[[ "$KV_PRIVATE_IP" == 10.60.0.* ]] || die "the private DNS record for $KV is missing. Apps would not find the vault."
+info "vault name points to $KV_PRIVATE_IP (private)"
 
 say "Audit logs to Log Analytics"
 exists az monitor diagnostic-settings show --name to-log-analytics --resource "$KV_ID" || \

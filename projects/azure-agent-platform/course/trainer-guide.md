@@ -65,6 +65,6 @@ IT, cloud and security staff with basic Azure and Python. No AI experience neede
 | Area | Pass means |
 | --- | --- |
 | Labs | All 9 lab test sets pass |
-| Azure | Platform built, helpdesk agent passes its self-test, check shows 30 of 30 (with ACR-3 as RISK) |
+| Azure | Platform built, helpdesk agent passes its self-test, check shows 31 of 31 (with ACR-3 as RISK) |
 | Proof | Before-and-after compare with no new failures, and the old resource group deleted |
 | Explaining | Can explain the network, the vault and the roles to a "customer" in 5 minutes |

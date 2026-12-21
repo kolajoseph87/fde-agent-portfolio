@@ -82,6 +82,7 @@ You get an error like "Public network access is disabled". Good: even **you**, w
 - **The open window:** while `app-deploy.sh` writes secrets, your IP is allowed for about a minute. The trap closes it. Lesson 09's check (KV-3, KV-4) proves it is closed afterwards.
 - **Where it is weak:** your user keeps "Key Vault Secrets Officer" all the time. Better: Privileged Identity Management (just-in-time access, needs Entra ID P2).
 - **Re-runs:** `platform-up.sh` sets the vault settings again on every run, so a manual change gets put back.
+- **A real bug from building this course:** on the first real run, the private DNS record for the vault was never made. Inside the VNet the vault's name had no address, so the first app deploy failed with "Unable to get value using Managed identity". The role was fine; the app simply could not find the vault. Two lessons: check DNS first when a private endpoint "does not work", and make the script **prove** the result (it now stops if the record is missing). Rule NET-9 checks it too.
 
 ## 6. FDE angle
 "Where are the secrets, who can read them, and how would you know?" is the first question in a security review. Your answer: "In a private Key Vault, readable only by each app's own identity, one secret at a time, and every read is in Log Analytics." Then show rules KV-1 to KV-5 passing.

@@ -4,8 +4,8 @@ import shutil
 LAB_MODULE = "report"
 
 
-def test_platform_scores_30_of_30(lab, examples):
-    assert lab.score(lab.run_all(examples / "snapshot-platform")) == (30, 30)
+def test_platform_scores_31_of_31(lab, examples):
+    assert lab.score(lab.run_all(examples / "snapshot-platform")) == (31, 31)
 
 
 def test_before_finds_two_problems(lab, examples):

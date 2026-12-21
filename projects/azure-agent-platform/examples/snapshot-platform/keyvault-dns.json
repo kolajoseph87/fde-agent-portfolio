@@ -1,0 +1,12 @@
+[
+  {
+    "name": "kv-agentplat-5c2f1a",
+    "type": "Microsoft.Network/privateDnsZones/A",
+    "aRecords": [
+      {
+        "ipv4Address": "10.60.0.36"
+      }
+    ],
+    "ttl": 10
+  }
+]

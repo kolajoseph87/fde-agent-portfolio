@@ -19,7 +19,7 @@ AI agents need somewhere safe to run: private network, secrets in a vault, no pa
 | Nothing reachable from the internet | Internal-only Container Apps environment in a VNet, internal ingress | NET-6, APP-1 |
 | Outbound internet still works | Allowed on purpose (package downloads, AI APIs) | self-test |
 | No passwords anywhere | Managed identities; registry admin user off | ACR-1, APP-4, APP-5 |
-| Secrets locked away | Key Vault: RBAC, purge protection, public access off, private endpoint | KV-1 to KV-5 |
+| Secrets locked away | Key Vault: RBAC, purge protection, public access off, private endpoint, private DNS | KV-1 to KV-5, NET-9 |
 | An app reads only its own secrets | One identity per app, one role per secret (`<app>--<secret>`) | ROLE-4 |
 | No admin rights for apps | Allow-list of 3 roles, no wide scopes | ROLE-1 to ROLE-3 |
 | Low cost | Apps at min replicas 0; "on, test, off" helper | APP-3 |
@@ -56,8 +56,8 @@ flowchart TB
 ## The proof: before and after
 Measured with `scripts/platform-check.sh`. Here on the made-up examples in `examples/`:
 ```text
-Before: 28 of 30 OK       (old per-project deploy)
-After:  30 of 30 OK       (on the platform)
+Before: 29 of 31 OK       (old per-project deploy)
+After:  31 of 31 OK       (on the platform)
 
 Fixed (2):
   + helpdesk-agent:ROLE-4   the app could read every secret in the vault
@@ -89,7 +89,7 @@ bash scripts/platform-check.sh
 | `scripts/platform-up.sh` | Builds the platform once. Safe to re-run: makes only what is missing, puts security settings back |
 | `scripts/app-deploy.sh` | Deploys or updates one app: identity, image build, secrets, roles, internal app at min replicas 0 |
 | `scripts/app-test.sh` | On, test, off: runs the app's self-test inside the container, always turns it off again |
-| `scripts/platform-check.sh` | Read-only snapshot and 30 checks. `--rg` checks any resource group |
+| `scripts/platform-check.sh` | Read-only snapshot and 31 checks. `--rg` checks any resource group |
 | `scripts/app-remove.sh` | Removes one app, its roles, secrets and identity |
 | `scripts/platform-down.sh` | Deletes everything (30 to 45 minutes) |
 

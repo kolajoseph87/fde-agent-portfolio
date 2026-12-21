@@ -28,4 +28,4 @@ def test_accepted_risk_is_not_a_failure(lab):
 def test_real_before_and_after(lab, examples):
     c = lab.compare(run_all(examples / "snapshot-before"), run_all(examples / "snapshot-platform"))
     assert c.fixed == ["helpdesk-agent:ROLE-4", "platform:LOG-2"] and not c.regressed
-    assert c.before == (28, 30) and c.after == (30, 30)
+    assert c.before == (29, 31) and c.after == (31, 31)

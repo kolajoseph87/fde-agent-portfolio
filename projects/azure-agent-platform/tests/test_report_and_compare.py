@@ -13,7 +13,7 @@ from agent_platform.report import read_saved, run_all, save, score
 def test_platform_example_all_ok(examples):
     findings = run_all(examples / "snapshot-platform")
     assert all(f.ok for f in findings)
-    assert score(findings) == (30, 30)
+    assert score(findings) == (31, 31)
 
 
 def test_before_example_has_two_failures(examples):
@@ -89,7 +89,7 @@ def test_cli_check_and_compare(tmp_path, examples, capsys):
     assert cli.main(["compare", str(before), str(after)]) == 0
     assert cli.main(["compare", str(after), str(before)]) == 1
     out = capsys.readouterr().out
-    assert "Before: 28 of 30 OK" in out and "30 of 30 checks OK" in out
+    assert "Before: 29 of 31 OK" in out and "31 of 31 checks OK" in out
 
 
 def test_cli_names(capsys):

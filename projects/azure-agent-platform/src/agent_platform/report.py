@@ -7,6 +7,7 @@ Snapshot folder:
     registry.json              az acr show
     keyvault.json              az keyvault show
     keyvault-diagnostics.json  az monitor diagnostic-settings list
+    keyvault-dns.json          az network private-dns record-set a list (zone privatelink.vaultcore.azure.net)
     workspace.json             az monitor log-analytics workspace show
     apps.json                  az containerapp list
     roles/<app>.json           az role assignment list (one file per app)
@@ -25,8 +26,9 @@ from agent_platform.containerapp import check_app
 from agent_platform.findings import Finding, result
 from agent_platform.keyvault import check_keyvault
 from agent_platform.logs import check_vault_audit, check_workspace
-from agent_platform.names import valid_app_name
+from agent_platform.names import SUBNET_PE, valid_app_name
 from agent_platform.network import check_environment, check_vnet
+from agent_platform.privatedns import check_vault_dns
 from agent_platform.registry import check_registry
 from agent_platform.roles import check_app_roles
 
@@ -67,6 +69,16 @@ def run_all(folder: Path) -> list[Finding]:
     for area, file, check, kind in single:
         data = load(folder, file)
         out.extend(check(data) if data is not None and isinstance(data, kind) else [_missing(area, file)])
+
+    vnet = load(folder, "vnet.json")
+    vault = load(folder, "keyvault.json")
+    dns = load(folder, "keyvault-dns.json")
+    if not isinstance(dns, list):
+        out.append(_missing("network", "keyvault-dns.json"))
+    elif isinstance(vnet, dict) and isinstance(vault, dict):  # if these are missing, that is already a FAIL above
+        pe: dict[str, Any] = next((s for s in vnet.get("subnets") or [] if s.get("name") == SUBNET_PE), {})
+        pe_prefix = str(pe.get("addressPrefix") or (pe.get("addressPrefixes") or [""])[0])
+        out.extend(check_vault_dns(dns, str(vault.get("name", "")), pe_prefix))
 
     apps = load(folder, "apps.json")
     if not isinstance(apps, list):

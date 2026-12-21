@@ -10,7 +10,7 @@ Good security work follows three steps:
 2. **Make the change**
 3. **Measure the same way again** (after), and show both
 
-That turns "I think it is better" into "it went from 28 of 30 to 30 of 30, and here is what changed". The compare also catches **regressions**: things that were fine before and broke after.
+That turns "I think it is better" into "it went from 29 of 31 to 31 of 31, and here is what changed". The compare also catches **regressions**: things that were fine before and broke after.
 
 | Group | Means |
 | --- | --- |
