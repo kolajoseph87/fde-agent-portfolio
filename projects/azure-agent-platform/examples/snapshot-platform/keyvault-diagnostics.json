@@ -1,0 +1,12 @@
+[
+  {
+    "name": "to-log-analytics",
+    "workspaceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-agent-platform/providers/Microsoft.OperationalInsights/workspaces/law",
+    "logs": [
+      {
+        "categoryGroup": "audit",
+        "enabled": true
+      }
+    ]
+  }
+]

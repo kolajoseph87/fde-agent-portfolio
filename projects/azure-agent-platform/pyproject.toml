@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "azure-agent-platform"
+version = "0.1.0"
+description = "A shared, private Azure platform for AI agents (internal-only Container Apps, private Key Vault), with scripts and security checks you can run."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Kola Olatunde" }]
+dependencies = []
+keywords = ["azure", "container-apps", "ai-agents", "cloud-security", "least-privilege", "key-vault"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Source = "https://github.com/kolajoseph87/azure-agent-platform"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_platform"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/agent_platform/ontestoff.py" = ["BLE001"]
+"labs/*/start/*.py" = ["F401", "F841", "BLE001"]
+"tests/*" = ["S603", "S607"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-p no:cacheprovider --import-mode=importlib"

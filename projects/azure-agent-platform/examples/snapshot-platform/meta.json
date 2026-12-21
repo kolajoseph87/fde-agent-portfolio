@@ -1,0 +1,5 @@
+{
+  "vault_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-agent-platform/providers/Microsoft.KeyVault/vaults/kv-agentplat-5c2f1a",
+  "registry_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-agent-platform/providers/Microsoft.ContainerRegistry/registries/acragentplat5c2f1a",
+  "resource_group": "rg-agent-platform"
+}

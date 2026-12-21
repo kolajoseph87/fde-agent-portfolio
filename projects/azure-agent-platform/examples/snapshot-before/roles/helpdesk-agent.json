@@ -1,0 +1,14 @@
+[
+  {
+    "principalId": "22222222-2222-2222-2222-222222222222",
+    "principalType": "ServicePrincipal",
+    "roleDefinitionName": "AcrPull",
+    "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-helpdesk-agent-demo/providers/Microsoft.ContainerRegistry/registries/acrhelpdesk9f3e21"
+  },
+  {
+    "principalId": "22222222-2222-2222-2222-222222222222",
+    "principalType": "ServicePrincipal",
+    "roleDefinitionName": "Key Vault Secrets User",
+    "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-helpdesk-agent-demo/providers/Microsoft.KeyVault/vaults/kv-helpdesk-9f3e21"
+  }
+]

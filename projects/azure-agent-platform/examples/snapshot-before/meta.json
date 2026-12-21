@@ -1,0 +1,5 @@
+{
+  "vault_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-helpdesk-agent-demo/providers/Microsoft.KeyVault/vaults/kv-helpdesk-9f3e21",
+  "registry_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-helpdesk-agent-demo/providers/Microsoft.ContainerRegistry/registries/acrhelpdesk9f3e21",
+  "resource_group": "rg-helpdesk-agent-demo"
+}

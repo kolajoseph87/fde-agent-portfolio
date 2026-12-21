@@ -1,0 +1,21 @@
+{
+  "name": "cae",
+  "properties": {
+    "vnetConfiguration": {
+      "internal": true,
+      "infrastructureSubnetId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-helpdesk-agent-demo/providers/Microsoft.Network/virtualNetworks/vnet/subnets/snet-apps"
+    },
+    "appLogsConfiguration": {
+      "destination": "log-analytics",
+      "logAnalyticsConfiguration": {
+        "customerId": "11111111-1111-1111-1111-111111111111"
+      }
+    },
+    "workloadProfiles": [
+      {
+        "name": "Consumption",
+        "workloadProfileType": "Consumption"
+      }
+    ]
+  }
+}
