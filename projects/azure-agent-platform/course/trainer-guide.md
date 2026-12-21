@@ -58,7 +58,7 @@ IT, cloud and security staff with basic Azure and Python. No AI experience neede
 ## Answers
 - Lab answers: `src/agent_platform/`.
 - Quiz answers: at the end of each lesson.
-- Any lesson's finished state: `git checkout lesson-0X`.
+- Any lesson's finished state: `git checkout azure-agent-platform/lesson-0X`.
 - Reset a student's lab: `git checkout main -- labs/lab-0X-.../start`.
 
 ## Grading (pass or not yet)

@@ -21,7 +21,7 @@
 #   --cpu N --memory N     default 0.5 and 1.0Gi
 #
 # Example:
-#   bash scripts/app-deploy.sh --app helpdesk-agent --source ~/projects/secure-helpdesk-agent \
+#   bash scripts/app-deploy.sh --app helpdesk-agent --source ../secure-helpdesk-agent \
 #     --env APP_ENV=prod --env LLM_PROVIDER=mock --secret API_KEY_HASHES
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"

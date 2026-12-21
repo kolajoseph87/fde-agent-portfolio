@@ -17,8 +17,8 @@ A Python package called `agent-guardrails`. It is a safety kit that any AI agent
 
 **Step 1.** Get the code.
 ```bash
-git clone https://github.com/kolajoseph87/agent-guardrails.git
-cd agent-guardrails
+git clone https://github.com/kolajoseph87/fde-agent-portfolio.git
+cd fde-agent-portfolio/projects/agent-guardrails
 ```
 
 **Step 2.** Make a private Python space for this project (a "virtual environment"), using Python 3.11 or newer.
@@ -78,7 +78,7 @@ At first the tests fail. That is normal. Your job is to make them pass.
 ## Stuck? Look at the answer
 The finished code for every lab is in `src/agent_guardrails/`. You can also see the project exactly as it was at the end of any lesson. The first command takes you there; the second brings you back:
 ```bash
-git checkout lesson-02
+git checkout agent-guardrails/lesson-02
 git checkout main
 ```
 

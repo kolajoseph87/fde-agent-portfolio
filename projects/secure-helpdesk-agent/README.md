@@ -6,7 +6,7 @@ An AI agent that helps a hospital's IT service desk resolve tickets faster, buil
 >
 > **This agent:** reads the ticket, finds the knowledge base fix, checks the account, and *proposes* changes. A second person must approve every change. All data in this repo is made up.
 
-![ci](https://github.com/kolajoseph87/secure-helpdesk-agent/actions/workflows/ci.yml/badge.svg)
+![ci](https://github.com/kolajoseph87/fde-agent-portfolio/actions/workflows/secure-helpdesk-agent.yml/badge.svg)
 
 ## What it shows
 - **Agent engineering:** a perceive, plan, act loop with tools, built to work with Azure OpenAI, Anthropic Claude or OpenAI. A built-in mock mode needs no API key.
@@ -44,8 +44,8 @@ flowchart LR
 | Broken auth (ASVS V2, V4) | 256-bit API keys, only SHA-256 hashes stored, constant-time compare, fail closed with no keys | `app/api.py` |
 | Repudiation, tampering (ASVS V7) | Hash-chained audit log with a verify endpoint; copy sent to Log Analytics | `app/audit.py` |
 | Info leaks (ASVS V14) | Security headers, `Cache-Control: no-store`, no stack traces, no API docs in prod | `app/api.py` |
-| Secrets (ASVS V6) | No secrets in code or image; Key Vault plus managed identity; Azure OpenAI is keyless | `deploy/` |
-| Supply chain | Pinned packages, actions pinned to commit SHAs, Dependabot, pip-audit, CodeQL, Semgrep, Bandit | `.github/` |
+| Secrets (ASVS V6) | No secrets in code or image; Key Vault plus managed identity; Azure OpenAI is keyless | `deploy/`, `../azure-agent-platform` |
+| Supply chain | Pinned packages, actions pinned to commit SHAs, Dependabot, pip-audit, CodeQL, Semgrep, Bandit | `../../.github/` |
 
 Full analysis: [docs/threat-model.md](docs/threat-model.md).
 
@@ -68,8 +68,8 @@ Run them: `pytest tests/redteam -v`
 
 ## Quick start (macOS or WSL)
 ```bash
-git clone https://github.com/kolajoseph87/secure-helpdesk-agent.git
-cd secure-helpdesk-agent
+git clone https://github.com/kolajoseph87/fde-agent-portfolio.git
+cd fde-agent-portfolio/projects/secure-helpdesk-agent
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 pytest -q                                   # 22 tests, including red-team
@@ -98,7 +98,14 @@ Ticket 1003 is an MFA move. The agent finds the fix and queues `reset_mfa` for a
 | GET | `/v1/audit/verify` | approver | Check the audit chain is intact |
 
 ## Deploy to Azure Container Apps (private: no inbound internet)
-Check you are on the right subscription, then deploy. The script asks you to confirm the subscription.
+**Recommended:** run it on the shared platform in [`../azure-agent-platform`](../azure-agent-platform). There it gets its own identity, reads only its own secrets, and is off when idle:
+```bash
+cd ../azure-agent-platform
+bash apps/helpdesk-agent/deploy.sh
+bash scripts/app-test.sh --app helpdesk-agent
+```
+
+**Stand-alone** (older way: builds a full private stack just for this app). Check you are on the right subscription, then deploy. The script asks you to confirm the subscription.
 ```bash
 az login
 az account show --query name -o tsv

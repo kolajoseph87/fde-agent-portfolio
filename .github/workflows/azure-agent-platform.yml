@@ -1,19 +1,26 @@
-name: ci
+name: azure-agent-platform
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
+    tags: ["azure-agent-platform/v*"]
+    paths: ["projects/azure-agent-platform/**", ".github/workflows/azure-agent-platform.yml"]
   pull_request:
+    paths: ["projects/azure-agent-platform/**", ".github/workflows/azure-agent-platform.yml"]
   schedule:
     - cron: "29 6 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: projects/azure-agent-platform
 
 jobs:
   test:
@@ -63,24 +70,7 @@ jobs:
         run: bandit -q -r src
       - name: Semgrep
         run: semgrep scan --config p/python --config p/owasp-top-ten --error --metrics=off src
-      # The package has NO runtime dependencies (standard library only).
-      # So we audit what the tests install. Scanner tools are CI-only and kept current by Dependabot.
-      - name: pip-audit (test dependencies)
+      - name: pip-audit (test dependencies; the package has no runtime dependencies)
         run: pip-audit -r requirements-dev.txt
       - name: Build package
         run: python -m build
-
-  codeql:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      security-events: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          languages: python
-      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7

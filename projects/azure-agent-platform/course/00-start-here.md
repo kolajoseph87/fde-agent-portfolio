@@ -28,8 +28,8 @@ You will also move a real app (the `secure-helpdesk-agent`) onto it, and prove t
 
 **Step 1.** Get the code.
 ```bash
-git clone https://github.com/kolajoseph87/azure-agent-platform.git
-cd azure-agent-platform
+git clone https://github.com/kolajoseph87/fde-agent-portfolio.git
+cd fde-agent-portfolio/projects/azure-agent-platform
 ```
 
 **Step 2.** Make a private Python space (a "virtual environment").
@@ -82,7 +82,7 @@ python -m pytest labs/lab-02-names -q
 ```
 Stuck? The answers are in `src/agent_platform/`. You can also see the project as it was at the end of any lesson, and come back:
 ```bash
-git checkout lesson-03
+git checkout azure-agent-platform/lesson-03
 git checkout main
 ```
 

@@ -1,0 +1,36 @@
+name: chapters
+
+on:
+  push:
+    branches: [main]
+    paths: ["chapters/**", "*.md", "tests/**", ".github/workflows/chapters.yml"]
+  pull_request:
+    paths: ["chapters/**", "*.md", "tests/**", ".github/workflows/chapters.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install tools
+        run: pip install pytest==9.2.0 ruff==0.17.8 bandit==1.9.4
+      - name: Chapter labs and repo rules
+        run: python -m pytest chapters tests -q
+      - name: Lint
+        run: ruff check chapters tests
+      - name: Bandit
+        run: bandit -q -r chapters -x '*/test_*.py'

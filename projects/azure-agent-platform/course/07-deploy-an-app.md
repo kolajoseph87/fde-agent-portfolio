@@ -27,11 +27,11 @@ API_KEY_HASHES=secretref:api-key-hashes
 python -m pytest labs/lab-07-app -q
 ```
 
-**Part B: deploy the helpdesk agent.** You need the `secure-helpdesk-agent` repo at `~/projects/secure-helpdesk-agent`, and the platform from Lesson 05.
+**Part B: deploy the helpdesk agent.** The helpdesk agent is the folder next to this one, `projects/secure-helpdesk-agent`. You need the platform from Lesson 05.
 
-Step 1. Get the newest helpdesk code:
+Step 1. Get the newest code:
 ```bash
-git -C ~/projects/secure-helpdesk-agent pull --ff-only
+git pull --ff-only
 ```
 Step 2. Run the wrapper. It makes 3 new API keys, stores only their hashes, and calls `app-deploy.sh`:
 ```bash
@@ -57,7 +57,7 @@ It must fail ("Could not resolve host" or a timeout). That is the goal.
 ## 4. Attack
 Try to pass a secret as a plain setting:
 ```bash
-bash scripts/app-deploy.sh --app test-app --source ~/projects/secure-helpdesk-agent --env OPENAI_API_KEY=sk-test
+bash scripts/app-deploy.sh --app test-app --source ../secure-helpdesk-agent --env OPENAI_API_KEY=sk-test
 ```
 It stops with: `'OPENAI_API_KEY' looks like a secret. Use --secret OPENAI_API_KEY instead of --env.` Nothing is changed in Azure.
 

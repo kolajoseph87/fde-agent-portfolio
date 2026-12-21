@@ -1,18 +1,26 @@
-name: ci
+name: secure-helpdesk-agent
 
 on:
   push:
     branches: [main]
+    tags: ["secure-helpdesk-agent/v*"]
+    paths: ["projects/secure-helpdesk-agent/**", ".github/workflows/secure-helpdesk-agent.yml"]
   pull_request:
+    paths: ["projects/secure-helpdesk-agent/**", ".github/workflows/secure-helpdesk-agent.yml"]
   schedule:
-    - cron: "17 6 * * 1"   # weekly re-scan for new CVEs
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: projects/secure-helpdesk-agent
 
 jobs:
   test-and-scan:
@@ -26,7 +34,7 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: requirements-dev.txt
+          cache-dependency-path: projects/secure-helpdesk-agent/requirements-dev.txt
       - name: Install
         run: pip install -r requirements-dev.txt
       - name: Lint
@@ -41,18 +49,3 @@ jobs:
         run: semgrep scan --config p/python --config p/owasp-top-ten --error --metrics=off app
       - name: Docker build
         run: docker build -t secure-helpdesk-agent:ci .
-
-  codeql:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      security-events: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          languages: python
-      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7

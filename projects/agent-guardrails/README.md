@@ -2,7 +2,7 @@
 
 **A hands-on course and a Python package: build the safety controls every AI agent needs, step by step.**
 
-![ci](https://github.com/kolajoseph87/agent-guardrails/actions/workflows/ci.yml/badge.svg)
+![ci](https://github.com/kolajoseph87/fde-agent-portfolio/actions/workflows/agent-guardrails.yml/badge.svg)
 
 AI agents can look up records, reset passwords and change data. An AI model can also be tricked by text hidden in a message, a ticket or a web page. You can't make the model trick-proof, so this project puts safety checks around it, in normal code that the model cannot change.
 
@@ -51,7 +51,7 @@ flowchart LR
 
 ## See it in 2 minutes
 ```bash
-git clone https://github.com/kolajoseph87/agent-guardrails.git && cd agent-guardrails
+git clone https://github.com/kolajoseph87/fde-agent-portfolio.git && cd fde-agent-portfolio/projects/agent-guardrails
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e . pytest
 python labs/lab-09-put-it-together/solution/agent.py
@@ -77,15 +77,15 @@ reply = OutputGuard(canary=Canary()).check(model_reply)
 One dependency (Pydantic), fully typed, passes `mypy --strict`.
 
 ## How it is built
-- **Course structure:** one lesson, one lab and one git tag per step (`lesson-01` to `lesson-09`), so anyone can follow or jump to any step.
+- **Course structure:** one lesson, one lab and one git tag per step (`agent-guardrails/lesson-01` to `agent-guardrails/lesson-09`), so anyone can follow or jump to any step.
 - **Labs:** each has start code with TODOs and tests. CI checks that every lab's answer passes.
 - **CI on every push:** ruff, `mypy --strict`, tests on Python 3.11 to 3.13, Bandit, Semgrep, CodeQL, pip-audit and a package build. All actions are pinned to commit SHAs.
 - **Honest limits:** pattern checks can be reworded around; in-memory stores fit one app instance; the audit log needs a second copy elsewhere. Each lesson's "Secure it" section explains these.
 
 ## Used by
-- [secure-helpdesk-agent](https://github.com/kolajoseph87/secure-helpdesk-agent): an IT service desk agent for a fictional hospital.
+- [secure-helpdesk-agent](../secure-helpdesk-agent): an IT service desk agent for a fictional hospital.
 
 ## About
-Built by **Kola Olatunde**, Cloud and Application Security Engineer, as part of a 38-agent secure AI portfolio. 
+Built by **Kola Olatunde**, Cloud and Application Security Engineer, as part of the [fde-agent-portfolio](../../README.md), a secure AI agent portfolio.
 
 MIT license. All data is made up.

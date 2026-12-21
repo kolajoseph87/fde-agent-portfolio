@@ -2,7 +2,7 @@
 
 **A shared, private Azure platform for AI agents, built from scripts you can read, with a checker that proves it is secure. Also a 10-lesson course.**
 
-![ci](https://github.com/kolajoseph87/azure-agent-platform/actions/workflows/ci.yml/badge.svg)
+![ci](https://github.com/kolajoseph87/fde-agent-portfolio/actions/workflows/azure-agent-platform.yml/badge.svg)
 
 AI agents need somewhere safe to run: private network, secrets in a vault, no passwords, least privilege, logs. Building that again for every project is slow and risky. This repo builds it **once**, then each agent app plugs in with its own identity and its own secrets.
 
@@ -67,8 +67,8 @@ ACR-3 shows as **RISK**: the Basic registry keeps a public endpoint (Entra sign-
 
 ## See it in 2 minutes (no Azure needed)
 ```bash
-git clone https://github.com/kolajoseph87/azure-agent-platform.git
-cd azure-agent-platform
+git clone https://github.com/kolajoseph87/fde-agent-portfolio.git
+cd fde-agent-portfolio/projects/azure-agent-platform
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e . -r requirements-dev.txt
@@ -101,11 +101,11 @@ bash scripts/platform-check.sh
 - CI: tests (checks, bash rules, attack cases), lab answers, ShellCheck, ruff, mypy strict, Bandit, Semgrep, CodeQL, pip-audit, Dependabot. Actions pinned by commit SHA, read-only token
 - The `agent_platform` package has **no dependencies**: standard library only
 
-## Part of a portfolio
+## Part of the [fde-agent-portfolio](../../README.md)
 | Repo | What |
 | --- | --- |
-| [agent-guardrails](https://github.com/kolajoseph87/agent-guardrails) | Security controls inside an AI agent (input guard, tool rules, approvals, audit log) |
-| [secure-helpdesk-agent](https://github.com/kolajoseph87/secure-helpdesk-agent) | A secure IT service desk agent for a fictional hospital. Runs on this platform |
+| [agent-guardrails](../agent-guardrails) | Security controls inside an AI agent (input guard, tool rules, approvals, audit log) |
+| [secure-helpdesk-agent](../secure-helpdesk-agent) | A secure IT service desk agent for a fictional hospital. Runs on this platform |
 | **azure-agent-platform** | Where the agents run, safely |
 
 All data is made up. License: MIT.

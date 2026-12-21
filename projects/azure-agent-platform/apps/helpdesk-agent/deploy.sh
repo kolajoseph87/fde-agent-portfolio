@@ -5,14 +5,14 @@
 # SHA-256 hashes in Key Vault as the secret API_KEY_HASHES. Then it calls scripts/app-deploy.sh.
 #
 # Usage:
-#   bash apps/helpdesk-agent/deploy.sh [path to secure-helpdesk-agent]   (default ~/projects/secure-helpdesk-agent)
+#   bash apps/helpdesk-agent/deploy.sh [path to secure-helpdesk-agent]   (default: the secure-helpdesk-agent folder next to this project)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 # shellcheck source=scripts/lib.sh
 source "$ROOT/scripts/lib.sh"
 
-SOURCE="${1:-$HOME/projects/secure-helpdesk-agent}"
+SOURCE="${1:-$(cd "$ROOT/.." && pwd)/secure-helpdesk-agent}"
 [ -f "$SOURCE/Dockerfile" ] && [ -f "$SOURCE/scripts/selftest.py" ] || die "secure-helpdesk-agent not found at $SOURCE"
 require_tools openssl
 use_portfolio_subscription
