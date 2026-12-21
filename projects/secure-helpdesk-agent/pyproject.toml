@@ -1,12 +1,12 @@
 [project]
 name = "secure-helpdesk-agent"
-version = "1.0.0"
-description = "Enterprise-style secure AI agent for IT service desk triage (fictional data)"
+version = "2.0.0"
+description = "Secure AI agent for IT service desk triage at a fictional hospital, built on agent-guardrails (made-up data)"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 
 [tool.ruff]
-line-length = 130
+line-length = 140
 target-version = "py312"
 
 [tool.ruff.lint]
@@ -15,7 +15,10 @@ ignore = ["S101"]  # asserts are fine in tests
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S105", "S106"]
+"labs/*" = ["S105", "S106", "F401", "F841", "E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-p no:cacheprovider"
+addopts = "-p no:cacheprovider --import-mode=importlib"
+pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning:fastapi.testclient", "ignore:Using `httpx` with `starlette.testclient`"]

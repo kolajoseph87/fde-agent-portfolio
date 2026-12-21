@@ -1,0 +1,13 @@
+*
+!agent-guardrails/pyproject.toml
+!agent-guardrails/README.md
+!agent-guardrails/LICENSE
+!agent-guardrails/src/
+!secure-helpdesk-agent/Dockerfile
+!secure-helpdesk-agent/requirements.txt
+!secure-helpdesk-agent/app/
+!secure-helpdesk-agent/data/
+!secure-helpdesk-agent/ui/
+!secure-helpdesk-agent/scripts/selftest.py
+**/__pycache__
+**/*.pyc

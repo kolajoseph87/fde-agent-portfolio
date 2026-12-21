@@ -1,9 +1,12 @@
-# Small, non-root image. Pin the base image by digest in production
-# (Dependabot updates it): python:3.13-slim@sha256:<digest>
+# Build from the projects/ folder, so the agent-guardrails package can be installed:
+#   docker build -f secure-helpdesk-agent/Dockerfile -t secure-helpdesk-agent ..
+# ../.dockerignore is an allow-list: only the files named there are sent to the build.
+# Pin the base image by digest in production (Dependabot keeps it current): python:3.13-slim@sha256:<digest>
 FROM python:3.13-slim AS build
 WORKDIR /build
-COPY requirements.txt .
-RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+COPY agent-guardrails /build/agent-guardrails
+COPY secure-helpdesk-agent/requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt /build/agent-guardrails
 
 FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -13,9 +16,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /app
 COPY --from=build /install /usr/local
-COPY app ./app
-COPY data ./data
-COPY scripts/selftest.py ./scripts/selftest.py
+COPY secure-helpdesk-agent/app ./app
+COPY secure-helpdesk-agent/data ./data
+COPY secure-helpdesk-agent/ui ./ui
+COPY secure-helpdesk-agent/scripts/selftest.py ./scripts/selftest.py
 RUN mkdir -p /app/var && chown app:app /app/var
 USER 10001
 EXPOSE 8000

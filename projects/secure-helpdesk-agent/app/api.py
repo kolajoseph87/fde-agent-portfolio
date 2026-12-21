@@ -1,37 +1,38 @@
 """HTTP API.
 
-Controls: API key auth (only SHA-256 hashes stored, constant-time compare),
-deny-by-default roles, rate limits per key and per client IP, request size limit,
-strict schemas, security headers, no-store caching, generic errors, request IDs,
-and no interactive docs outside dev.
+Controls: API keys (only SHA-256 hashes stored, constant-time compare), deny-by-default
+roles, rate limits per key and per client IP, request size limit, strict schemas,
+security headers, no-store caching, generic errors, request IDs, a daily token budget,
+and no interactive docs outside dev. The small web page in ui/ gets its own strict
+Content-Security-Policy: scripts and styles from this server only, nothing inline.
 """
 
-import hashlib
-import hmac
 import logging
-import threading
-import time
 import uuid
-from collections import defaultdict
+from dataclasses import asdict
+from pathlib import Path as FsPath
 from typing import Annotated, Any
 
+from agent_guardrails import PolicyError, RateLimiter
 from fastapi import Depends, FastAPI, HTTPException, Path, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from .agent import Agent
-from .audit import AuditLog
+from .agent import build_agent
+from .auth import actor_id, find_role
 from .config import Settings, get_settings
-from .llm import make_planner
-from .tools import HelpdeskStore, ToolDenied, decide_approval
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("api")
+
+UI_DIR = FsPath(__file__).resolve().parent.parent / "ui"
 
 SECURITY_HEADERS = {
     "Cache-Control": "private, no-store",
     "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
     "Cross-Origin-Resource-Policy": "same-origin",
+    "Cross-Origin-Opener-Policy": "same-origin",
     "Referrer-Policy": "no-referrer",
     "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
     "X-Content-Type-Options": "nosniff",
@@ -39,25 +40,11 @@ SECURITY_HEADERS = {
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 }
 
-
-class RateLimiter:
-    """Fixed-window limiter in memory. Fine for one replica; see docs/adr/0001."""
-
-    def __init__(self, per_min: int) -> None:
-        self.per_min = per_min
-        self.hits: dict[str, list[float]] = defaultdict(list)
-        self.lock = threading.Lock()
-
-    def allow(self, key: str) -> bool:
-        now = time.monotonic()
-        with self.lock:
-            window = [t for t in self.hits[key] if now - t < 60]
-            if len(window) >= self.per_min:
-                self.hits[key] = window
-                return False
-            window.append(now)
-            self.hits[key] = window
-            return True
+# The web page may load its own script, style and talk to this API. Nothing else, nothing inline.
+UI_CSP = (
+    "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; "
+    "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+)
 
 
 class ChatIn(BaseModel):
@@ -77,9 +64,8 @@ class Caller(BaseModel):
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     s = settings or get_settings()
-    store = HelpdeskStore()
-    audit = AuditLog(s.audit_path)
-    agent = Agent(s, make_planner(s), store, audit)
+    agent = build_agent(s)
+    audit, policy = agent.audit, agent.policy
     key_limiter = RateLimiter(s.rate_limit_per_min)
     ip_limiter = RateLimiter(s.rate_limit_per_min * 2)
 
@@ -112,27 +98,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                         resp = JSONResponse({"error": "Internal error."}, status_code=500)
         for k, v in SECURITY_HEADERS.items():
             resp.headers[k] = v
+        if request.url.path == "/" or request.url.path.startswith("/ui/"):
+            resp.headers["Content-Security-Policy"] = UI_CSP
         resp.headers["X-Request-ID"] = request.state.request_id
         return resp
 
     def caller(request: Request) -> Caller:
         if not s.api_key_hashes:
             raise HTTPException(503, "Service not configured.")  # fail closed
-        auth = request.headers.get("authorization", "")
-        scheme, _, token = auth.partition(" ")
-        if scheme.lower() != "bearer" or not token:
-            raise HTTPException(401, "Missing or invalid credentials.")
-        digest = hashlib.sha256(token.encode()).hexdigest()
-        role = None
-        for stored, r in s.api_key_hashes.items():
-            if hmac.compare_digest(stored, digest):
-                role = r
+        scheme, _, token = request.headers.get("authorization", "").partition(" ")
+        role = find_role(token, s.api_key_hashes) if scheme.lower() == "bearer" else None
         if role is None:
-            audit.write("auth_failed", "anonymous", request.state.request_id, {})
+            audit.write("auth_failed", "anonymous", request.state.request_id)
             raise HTTPException(401, "Missing or invalid credentials.")
-        if not key_limiter.allow(digest):
+        actor = actor_id(token)
+        if not key_limiter.allow(actor):
             raise HTTPException(429, "Too many requests.")
-        return Caller(role=role, actor=f"key:{digest[:12]}")
+        return Caller(role=role, actor=actor)
 
     def need(*roles: str) -> Any:
         def check(c: Annotated[Caller, Depends(caller)]) -> Caller:
@@ -146,29 +128,36 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    @app.get("/", include_in_schema=False)
+    def home() -> FileResponse:
+        return FileResponse(UI_DIR / "index.html", media_type="text/html")
+
+    app.mount("/ui", StaticFiles(directory=UI_DIR), name="ui")
+
     @app.post("/v1/chat")
     def chat(body: ChatIn, request: Request, c: Annotated[Caller, Depends(need("agent", "approver"))]) -> dict[str, Any]:
-        return agent.run(body.message, c.role, c.actor, request.state.request_id)
+        result = agent.run(body.message, c.role, c.actor, request.state.request_id)
+        if result.get("reason") == "token_budget":
+            raise HTTPException(429, result["answer"])
+        return result
 
     @app.get("/v1/approvals")
     def approvals(c: Annotated[Caller, Depends(need("approver"))]) -> list[dict[str, Any]]:
-        with store.lock:
-            return [a for a in store.approvals.values() if a["status"] == "pending"]
+        return [asdict(a) for a in policy.pending()]
 
     @app.post("/v1/approvals/{approval_id}")
     def decide(
-        approval_id: Annotated[str, Path(pattern=r"^[A-Za-z0-9_-]{8,32}$")],
+        approval_id: Annotated[str, Path(pattern=r"^[A-Za-z0-9_-]{8,40}$")],
         body: DecisionIn,
         request: Request,
         c: Annotated[Caller, Depends(need("approver"))],
     ) -> dict[str, Any]:
         try:
-            result = decide_approval(store, approval_id, c.actor, body.approve)
-        except ToolDenied as e:
-            audit.write("approval_denied", c.actor, request.state.request_id, {"id": approval_id, "reason": str(e)})
+            result = policy.decide(approval_id, c.actor, c.role, body.approve, request.state.request_id)
+        except PolicyError as e:
+            audit.write("approval_denied", c.actor, request.state.request_id, approval_id=approval_id, reason=str(e))
             raise HTTPException(409, str(e)) from None
-        audit.write("approval_decided", c.actor, request.state.request_id, {"id": approval_id, "status": result["status"]})
-        return result
+        return result.to_dict()
 
     @app.get("/v1/audit/verify")
     def verify(c: Annotated[Caller, Depends(need("approver"))]) -> dict[str, Any]:

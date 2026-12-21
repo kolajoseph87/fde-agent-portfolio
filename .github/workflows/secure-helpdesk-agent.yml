@@ -4,9 +4,9 @@ on:
   push:
     branches: [main]
     tags: ["secure-helpdesk-agent/v*"]
-    paths: ["projects/secure-helpdesk-agent/**", ".github/workflows/secure-helpdesk-agent.yml"]
+    paths: ["projects/secure-helpdesk-agent/**", "projects/agent-guardrails/**", "projects/.dockerignore", ".github/workflows/secure-helpdesk-agent.yml"]
   pull_request:
-    paths: ["projects/secure-helpdesk-agent/**", ".github/workflows/secure-helpdesk-agent.yml"]
+    paths: ["projects/secure-helpdesk-agent/**", "projects/agent-guardrails/**", "projects/.dockerignore", ".github/workflows/secure-helpdesk-agent.yml"]
   schedule:
     - cron: "17 6 * * 1"
   workflow_dispatch:
@@ -35,17 +35,27 @@ jobs:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: projects/secure-helpdesk-agent/requirements-dev.txt
-      - name: Install
+      - name: Install (with the agent-guardrails package from this repo)
         run: pip install -r requirements-dev.txt
       - name: Lint
-        run: ruff check app tests scripts
-      - name: Unit, API and red-team tests
-        run: pytest -q
+        run: ruff check app tests scripts labs
+      - name: Types (strict)
+        run: mypy --strict app
+      - name: Unit, API, red-team and course tests
+        run: python -m pytest -q
+      - name: Lab answers pass their tests
+        run: LAB_SOLUTION=1 python -m pytest labs -q
+      - name: Evals (minimum pass rate 90%)
+        run: python -m app.evals --min 0.9
+      - name: Ship checks (Dockerfile and build context)
+        run: python -m app.shipcheck Dockerfile ../.dockerignore
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh
       - name: Bandit (Python SAST)
         run: bandit -q -r app scripts
       - name: pip-audit (dependency CVEs)
         run: pip-audit -r requirements.txt
       - name: Semgrep (OWASP rules)
         run: semgrep scan --config p/python --config p/owasp-top-ten --error --metrics=off app
-      - name: Docker build
-        run: docker build -t secure-helpdesk-agent:ci .
+      - name: Docker build (context is projects/, limited by the allow-list)
+        run: docker build -f Dockerfile -t secure-helpdesk-agent:ci ..

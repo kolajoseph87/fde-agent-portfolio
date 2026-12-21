@@ -1,11 +1,11 @@
 # ADR 0002: No inbound internet access; outbound allowed
 
-Status: accepted.
+Status: accepted. Since 2026-12-20 the app runs on the shared platform in `../azure-agent-platform` (its ADR 0002 has the same rule). The stand-alone deploy script was removed.
 
 ## Decision
 - The Container Apps environment runs in a VNet subnet and is internal-only. It has no public IP, and the app's ingress is internal.
 - Outbound internet stays open, so the app can download packages and call AI model APIs.
-- Key Vault has public network access turned off. The app reaches it through a private endpoint and a private DNS zone. The deploy script allows the deployer's IP only while it stores the secrets, then removes it.
+- Key Vault has public network access turned off. The app reaches it through a private endpoint and a private DNS zone. The platform's deploy script allows the deployer's IP only while it stores the secrets, then removes it.
 - The container registry stays on the Basic tier with a public endpoint, locked down: Entra ID sign-in only, admin user off, no anonymous pull.
 - Testing happens from inside the app with `scripts/selftest.py`, run through `az containerapp exec`.
 

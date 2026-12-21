@@ -1,9 +1,9 @@
 """Self-test that runs INSIDE the container (the app has no public address).
 
-Run from your Mac:
-    az containerapp exec -g rg-helpdesk-agent-demo -n helpdesk-agent --command "python scripts/selftest.py"
+Run it from the platform folder (it turns the app on, runs this, and turns it off again):
+    bash scripts/app-test.sh --app helpdesk-agent --key agent
 
-It asks for the agent API key (typed, not shown), then checks:
+It asks for the agent API key (pasted from the clipboard, not shown), then checks:
   1. the app answers on its private port
   2. a normal request works
   3. a prompt-injection attack is blocked

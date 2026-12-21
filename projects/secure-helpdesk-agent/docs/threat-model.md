@@ -56,7 +56,17 @@ All data in this repo is made up. Ridgeway Health is fictional.
 
 See [ADR 0002](adr/0002-private-network.md).
 
+## Added in version 2
+| Threat | Control | Proof |
+| --- | --- | --- |
+| Model output used as-is (OWASP LLM05) | `app/plan.py`: the plan is parsed as data and checked against two strict shapes; anything else becomes a safe "ask a person" answer | `labs/lab-03-plan`, `tests/test_units.py` |
+| Runaway cost (OWASP LLM10) | Daily token budget per API key, token usage and cost in every reply and audit entry | `labs/lab-08-cost`, `test_usage_is_reported_and_daily_budget_enforced` |
+| XSS in the web page | Server text shown with `textContent` only; strict CSP with no inline script; key kept in memory, never in browser storage | `labs/lab-09-web`, `test_web_page_has_strict_csp` |
+| Supply chain: build context leaks files into the image | `projects/.dockerignore` is an allow-list (starts with `*`); non-root user, fixed base tag, no ADD from URLs | `python -m app.shipcheck`, `labs/lab-10-ship` |
+| Quality drift after a prompt or model change | Eval set with a minimum pass rate in CI | `python -m app.evals`, `labs/lab-07-evals` |
+
 ## Known limits (accepted for the demo)
+- The token budget and rate limits are in memory, like the rest of the state (ADR 0001).
 - Keyword guards can be reworded around. The tool policy is the real control, and the red-team tests prove that.
 - State is in memory, so it is lost on restart and limited to one replica (ADR 0001).
 - API keys, not Entra ID sign-in. Production should put Entra ID (OIDC) in front.
