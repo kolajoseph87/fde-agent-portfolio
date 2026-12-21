@@ -15,9 +15,11 @@
 
 The app's secrets are **Key Vault references**, not copies. The app reads the current value with its identity:
 ```text
-api-key-hashes=keyvaultref:https://<vault>.vault.azure.net/secrets/helpdesk-agent--api-key-hashes,identityref:<identity id>
+api-key-hashes=keyvaultref:https://<vault>.vault.azure.net/secrets/helpdesk-agent--api-key-hashes/<version>,identityref:<identity id>
 API_KEY_HASHES=secretref:api-key-hashes
 ```
+
+The reference names the **exact version** of the secret. Container Apps keeps a copy of a "latest" secret for up to 30 minutes, so a new key could be ignored for that long. We found this the hard way: new keys were refused until the reference pointed at the new version. With a version in the address, every new value is a new address, and an update makes a new revision that loads it at once.
 
 ## 2. Build
 **Part A: the lab.** Open `labs/lab-07-app/start/containerapp.py` and write `check_app` (APP-1 to APP-7). The docstring says where each setting lives in the JSON. Two traps:

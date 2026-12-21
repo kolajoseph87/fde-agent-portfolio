@@ -25,6 +25,7 @@ Method: STRIDE. Each threat has a control and a check that proves the control is
 | **I**nformation disclosure | App reachable from the internet | Internal-only environment, internal ingress | NET-6, APP-1 |
 | **D**enial of service | Vault name has no private DNS record, so apps cannot read secrets | platform-up proves the record exists | NET-9 |
 | **I**nformation disclosure | API keys printed on screen end up in terminal history, screen shares or chats | Keys are stored in Key Vault (app has no role on them, 90-day expiry) and only ever copied to the clipboard for 60 seconds; every read is audited | `test_keys_are_never_printed`, LOG-2 |
+| **R**epudiation / availability | Old secret value still used after a rotation (cached "latest" reference) | Versioned Key Vault references plus a new revision on every secret change | `test_secret_references_are_versioned` |
 | **I**nformation disclosure | Key Vault left open after a deploy | Opened for your IP only, closed by a trap | KV-3, KV-4, `test_vault_opens_only_in_the_helper` |
 | **I**nformation disclosure | Secret in a plain environment variable, or in `ps` output | Secrets only as Key Vault references; `--file`, never `--value` | APP-6, APP-7, `test_secrets_never_on_the_command_line` |
 | **I**nformation disclosure | App reads another app's secrets | One "Key Vault Secrets User" role per secret | ROLE-4 |

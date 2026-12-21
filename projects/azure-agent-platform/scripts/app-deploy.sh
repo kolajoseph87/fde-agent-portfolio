@@ -124,10 +124,14 @@ if [ "${#SECRET_NAMES[@]}" -gt 0 ]; then
   i=0
   while [ "$i" -lt "${#SECRET_NAMES[@]}" ]; do
     name="${SECRET_NAMES[$i]}"; slug="$(secret_slug "$name")"; kv_name="$APP--$slug"
-    retry az keyvault secret set --vault-name "$KV" -n "$kv_name" --file "${SECRET_FILES[$i]}" --encoding utf-8 -o none
+    # Keep the exact version: Container Apps caches "latest" for up to 30 minutes, so a new value
+    # could be ignored. A versioned address changes with every new value, so it is always picked up.
+    secret_uri="$(retry az keyvault secret set --vault-name "$KV" -n "$kv_name" --file "${SECRET_FILES[$i]}" \
+      --encoding utf-8 --query id -o tsv)"
+    [[ "$secret_uri" == "https://$KV.vault.azure.net/secrets/$kv_name/"* ]] || die "unexpected secret address for $kv_name"
     info "stored $kv_name"
     grant "$ID_PRINCIPAL" ServicePrincipal "Key Vault Secrets User" "$KV_ID/secrets/$kv_name"
-    CA_SECRETS+=("$slug=keyvaultref:https://$KV.vault.azure.net/secrets/$kv_name,identityref:$ID_RES")
+    CA_SECRETS+=("$slug=keyvaultref:$secret_uri,identityref:$ID_RES")
     CA_ENVS+=("$name=secretref:$slug")
     i=$((i + 1))
   done
@@ -157,6 +161,8 @@ else
     az containerapp secret set -g "$RG" -n "$APP" --secrets "${CA_SECRETS[@]}" -o none
   fi
   az containerapp ingress update -g "$RG" -n "$APP" --type internal --target-port "$PORT" --allow-insecure false -o none
+  # A new revision makes the app load the new secret values now, not later.
+  if [ "${#CA_SECRETS[@]}" -gt 0 ]; then CA_ENVS+=("SECRETS_UPDATED_AT=$(date -u +%Y%m%dT%H%M%SZ)"); fi
   retry az containerapp update -g "$RG" -n "$APP" --image "$IMAGE" --set-env-vars "${CA_ENVS[@]}" \
     --min-replicas 0 --max-replicas "$MAX_REPLICAS" --cpu "$CPU" --memory "$MEMORY" -o none
 fi

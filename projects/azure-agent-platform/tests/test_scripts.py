@@ -133,6 +133,12 @@ def test_keys_are_never_printed():
             assert re.search(r"trap .*(kv_close|cleanup)", text(p)), p.name
 
 
+def test_secret_references_are_versioned():
+    body = text(SCRIPTS / "app-deploy.sh")
+    assert 'keyvaultref:$secret_uri' in body and "--query id -o tsv" in body
+    assert "SECRETS_UPDATED_AT" in body
+
+
 def test_retry_messages_go_to_stderr():
     """retry runs inside $(...) to read a key: its messages must not end up in the value."""
     assert 'trying again in 15 seconds ($n of 7)..." >&2' in text(LIB)

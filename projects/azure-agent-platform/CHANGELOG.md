@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.1 (2026-12-20)
+- Fix: secret references now point to the exact secret version, and an update with new secrets makes a new revision. Before, Container Apps could keep using the old value for up to 30 minutes, so new API keys were refused.
+
 ## 0.3.0 (2026-12-20)
 - API keys are no longer printed. `apps/helpdesk-agent/deploy.sh` stores them in Key Vault (`<app>--key-<name>`, 90-day expiry, the app cannot read them). New `scripts/app-key.sh` copies one to the clipboard for 60 seconds; `app-test.sh --key agent` does it right before the test.
 
