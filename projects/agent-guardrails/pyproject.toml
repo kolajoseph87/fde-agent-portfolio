@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [{ name = "Kola Olatunde" }]
-dependencies = ["pydantic>=2.8,<3"]
+dependencies = ["pydantic>=2.14.4,<3"]
 keywords = ["ai-agents", "llm-security", "prompt-injection", "guardrails", "owasp"]
 classifiers = [
   "Programming Language :: Python :: 3",
