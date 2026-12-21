@@ -1,5 +1,5 @@
-"""LAB START FILE. Fill in every TODO, then run this lab's tests.
-The answer is in app/auth.py.
+"""LAB START FILE (lab 05), finished.
+The answer to compare with is in app/auth.py.
 
 API keys and roles.
 
@@ -22,11 +22,13 @@ _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 def parse_key_hashes(raw: str) -> dict[str, str]:
     """"agent:<sha256>,approver:<sha256>" -> {sha256: role}. Bad items are skipped."""
-    # TODO: split raw on commas, skip empty items
-    # TODO: each item is role:digest; strip spaces; lowercase the digest
-    # TODO: keep it only if the role is in ROLES and _HEX64.fullmatch(digest)
-    # TODO: return {digest: role}
-    raise NotImplementedError("TODO: write parse_key_hashes()")
+    out: dict[str, str] = {}
+    for item in filter(None, (p.strip() for p in raw.split(","))):
+        role, _, digest = item.partition(":")
+        digest = digest.strip().lower()
+        if role.strip() in ROLES and _HEX64.fullmatch(digest):
+            out[digest] = role.strip()
+    return out
 
 
 def digest_of(token: str) -> str:
@@ -35,12 +37,14 @@ def digest_of(token: str) -> str:
 
 def find_role(token: str, hashes: dict[str, str]) -> str | None:
     """Return the role for this key, or None. Compares against every stored hash."""
-    # TODO: return None for an empty token
-    # TODO: digest = digest_of(token); role = None
-    # TODO: loop over EVERY stored hash with hmac.compare_digest; set role on a match
-    # TODO: do not break or return inside the loop (that would leak timing)
-    # TODO: return role after the loop
-    raise NotImplementedError("TODO: write find_role()")
+    if not token:
+        return None
+    digest = digest_of(token)
+    role = None
+    for stored, r in hashes.items():
+        if hmac.compare_digest(stored, digest):
+            role = r
+    return role
 
 
 def actor_id(token: str) -> str:
