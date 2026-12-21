@@ -1,5 +1,5 @@
-"""LAB START FILE. Fill in every TODO, then run this lab's tests.
-The answer is in app/plan.py.
+"""LAB START FILE (lab 03), finished.
+The answer to compare with is in app/plan.py.
 
 The model's plan is untrusted input (OWASP LLM05: improper output handling).
 
@@ -40,16 +40,32 @@ class FinalPlan(BaseModel):
 
 def _first_json_object(text: str) -> Any:
     """Read the first JSON value that starts at a '{'. Text before it (like 'Sure!') is ignored."""
-    # TODO: find the first '{' in text; if none, return None
-    # TODO: use json.JSONDecoder().raw_decode(text[start:]) and return the value
-    # TODO: if it raises json.JSONDecodeError, return None
-    raise NotImplementedError("TODO: write _first_json_object()")
+    start = text.find("{")
+    if start < 0:
+        return None
+    try:
+        value, _ = json.JSONDecoder().raw_decode(text[start:])
+    except json.JSONDecodeError:
+        return None
+    return value
 
 
 def parse_plan(raw: Any) -> dict[str, Any]:
-    # TODO: a dict is the candidate; a str longer than MAX_PLAN_CHARS returns dict(FALLBACK)
-    # TODO: a str becomes a candidate with _first_json_object; anything else returns dict(FALLBACK)
-    # TODO: if the candidate is not a dict, return dict(FALLBACK)
-    # TODO: action 'tool' -> ToolPlan.model_validate(...).model_dump(); 'final' -> FinalPlan...
-    # TODO: on ValidationError or any other action, return dict(FALLBACK)
-    raise NotImplementedError("TODO: write parse_plan()")
+    if isinstance(raw, dict):
+        candidate: Any = raw
+    elif isinstance(raw, str):
+        if len(raw) > MAX_PLAN_CHARS:
+            return dict(FALLBACK)
+        candidate = _first_json_object(raw)
+    else:
+        return dict(FALLBACK)
+    if not isinstance(candidate, dict):
+        return dict(FALLBACK)
+    try:
+        if candidate.get("action") == "tool":
+            return ToolPlan.model_validate(candidate).model_dump()
+        if candidate.get("action") == "final":
+            return FinalPlan.model_validate(candidate).model_dump()
+    except ValidationError:
+        pass
+    return dict(FALLBACK)
