@@ -1,0 +1,25 @@
+{
+  "name": "vnet-helpdesk",
+  "addressSpace": {
+    "addressPrefixes": [
+      "10.40.0.0/16"
+    ]
+  },
+  "subnets": [
+    {
+      "name": "snet-apps",
+      "addressPrefix": "10.40.0.0/27",
+      "delegations": [
+        {
+          "name": "d",
+          "serviceName": "Microsoft.App/environments"
+        }
+      ]
+    },
+    {
+      "name": "snet-private-endpoints",
+      "addressPrefix": "10.40.1.0/27",
+      "delegations": []
+    }
+  ]
+}

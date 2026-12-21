@@ -1,0 +1,11 @@
+{
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-agent-platform/providers/Microsoft.ContainerRegistry/registries/acragentplat5c2f1a",
+  "name": "acragentplat5c2f1a",
+  "sku": {
+    "name": "Basic",
+    "tier": "Basic"
+  },
+  "adminUserEnabled": false,
+  "anonymousPullEnabled": false,
+  "publicNetworkAccess": "Enabled"
+}
