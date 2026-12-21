@@ -30,11 +30,11 @@ jobs:
       - name: Install
         run: pip install -r requirements-dev.txt
       - name: Lint
-        run: ruff check app tests
+        run: ruff check app tests scripts
       - name: Unit, API and red-team tests
         run: pytest -q
       - name: Bandit (Python SAST)
-        run: bandit -q -r app
+        run: bandit -q -r app scripts
       - name: pip-audit (dependency CVEs)
         run: pip-audit -r requirements.txt
       - name: Semgrep (OWASP rules)

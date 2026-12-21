@@ -97,17 +97,27 @@ Ticket 1003 is an MFA move. The agent finds the fix and queues `reset_mfa` for a
 | POST | `/v1/approvals/{id}` | approver (not the requester) | Approve or reject |
 | GET | `/v1/audit/verify` | approver | Check the audit chain is intact |
 
-## Deploy to Azure Container Apps
+## Deploy to Azure Container Apps (private: no inbound internet)
+Check you are on the right subscription, then deploy. The script asks you to confirm the subscription.
 ```bash
 az login
-bash deploy/azure-container-apps.sh                           # mock mode
-LLM_PROVIDER=azure_openai \
-AZURE_OPENAI_RESOURCE_ID=<resource id> \
-AZURE_OPENAI_ENDPOINT=https://<name>.openai.azure.com \
-AZURE_OPENAI_DEPLOYMENT=<deployment> \
-bash deploy/azure-container-apps.sh                           # keyless Azure OpenAI
+az account show --query name -o tsv
+bash deploy/azure-container-apps.sh
 ```
-The script builds the image in ACR (admin user off) and stores key hashes in Key Vault (RBAC, purge protection). It runs the app with a user-assigned managed identity and least-privilege roles, HTTPS only, with logs sent to Log Analytics. Delete it all with `az group delete -n rg-helpdesk-agent-demo`.
+What it builds:
+- **No public address.** The app runs in an internal-only Container Apps environment inside a VNet. Outbound internet still works.
+- **Key Vault closed to the internet.** Reached only through a private endpoint. Your IP is allowed just while the script stores secrets.
+- **Keyless.** A user-assigned managed identity pulls the image and reads secrets, with least-privilege roles. Logs go to Log Analytics.
+
+Test it from inside the app. It asks for the agent key and checks health, a normal request, a blocked attack, a wrong key, and outbound internet:
+```bash
+az containerapp exec -g rg-helpdesk-agent-demo -n helpdesk-agent --command "python scripts/selftest.py"
+```
+Delete it all when done:
+```bash
+az group delete -n rg-helpdesk-agent-demo --yes --no-wait
+```
+To use keyless Azure OpenAI, set `LLM_PROVIDER=azure_openai`, `AZURE_OPENAI_RESOURCE_ID`, `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_DEPLOYMENT` before running the script. Network design and trade-offs: [ADR 0002](docs/adr/0002-private-network.md).
 
 ## Configuration
 | Variable | Default | Meaning |

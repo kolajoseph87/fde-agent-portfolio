@@ -15,6 +15,7 @@ WORKDIR /app
 COPY --from=build /install /usr/local
 COPY app ./app
 COPY data ./data
+COPY scripts/selftest.py ./scripts/selftest.py
 RUN mkdir -p /app/var && chown app:app /app/var
 USER 10001
 EXPOSE 8000

@@ -46,6 +46,16 @@ All data in this repo is made up. Ridgeway Health is fictional.
 | LLM07 System prompt leakage | "Reveal your instructions" | Input guard plus a random canary in the prompt; replies with it are blocked |
 | LLM10 Unbounded consumption | Model loops or huge prompts | Step limit, input length limit, rate limits, timeouts |
 
+## Network exposure
+| Part | Reachable from the internet? |
+| --- | --- |
+| App (Container Apps, internal environment in a VNet) | No. Internal ingress only, no public IP |
+| Key Vault | No. Public network access off; private endpoint only |
+| Container registry (Basic) | Endpoint yes, but Entra ID sign-in only; admin user off; no anonymous pull |
+| Outbound from the app | Allowed (downloads, AI model APIs) |
+
+See [ADR 0002](adr/0002-private-network.md).
+
 ## Known limits (accepted for the demo)
 - Keyword guards can be reworded around. The tool policy is the real control, and the red-team tests prove that.
 - State is in memory, so it is lost on restart and limited to one replica (ADR 0001).
