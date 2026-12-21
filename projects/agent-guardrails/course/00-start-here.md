@@ -37,7 +37,7 @@ pip install -e . pytest
 ```bash
 pytest -q
 ```
-You should see `40 passed`.
+You should see `42 passed`.
 
 ## How every lesson works
 Each lesson has the same 7 steps:

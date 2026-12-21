@@ -1,0 +1,81 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  schedule:
+    - cron: "23 6 * * 1"   # weekly re-scan for new CVEs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: pip install -e . pytest==9.2.0
+      - name: Tests (including attack tests)
+        run: pytest -q
+      - name: Lab answers pass their tests
+        run: LAB_SOLUTION=1 pytest labs -q
+      - name: Examples run
+        run: |
+          python examples/quickstart.py
+          python labs/lab-09-put-it-together/solution/agent.py
+
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install tools
+        run: pip install -e . ruff==0.17.8 mypy==2.5.0 bandit==1.9.4 pip-audit==2.10.1 semgrep==1.190.0 build==1.6.1
+      - name: Lint
+        run: ruff check src tests examples labs
+      - name: Types (strict)
+        run: mypy --strict src
+      - name: Bandit
+        run: bandit -q -r src
+      - name: Semgrep
+        run: semgrep scan --config p/python --config p/owasp-top-ten --error --metrics=off src
+      - name: pip-audit
+        run: pip-audit
+      - name: Build package
+        run: python -m build
+
+  codeql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: python
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
