@@ -130,7 +130,6 @@ To use keyless Azure OpenAI, set `LLM_PROVIDER=azure_openai`, `AZURE_OPENAI_RESO
 
 ## Design notes
 - [ADR 0001](docs/adr/0001-single-replica-in-memory-state.md): one replica and in-memory state for the demo, and what changes for production (PostgreSQL with RLS, APIM, Entra ID).
-- Based on patterns from *30 Agents Every AI Engineer Must Build* (Imran Ahmad, Packt 2026): the cognitive loop (Chapter 1), PTCF prompting (Chapter 3), zero trust and defense in depth (Chapter 4), and tool-using agents with human in the loop (Chapter 7).
 
 ## License
 MIT. All data is fictional.
