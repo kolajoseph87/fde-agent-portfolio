@@ -86,6 +86,6 @@ One dependency (Pydantic), fully typed, passes `mypy --strict`.
 - [secure-helpdesk-agent](https://github.com/kolajoseph87/secure-helpdesk-agent): an IT service desk agent for a fictional hospital.
 
 ## About
-Built by **Kola Olatunde**, Cloud and Application Security Engineer, as part of a 38-agent secure AI portfolio. Patterns follow *30 Agents Every AI Engineer Must Build* (Imran Ahmad, Packt 2026), Chapters 1, 4 and 7, extended with security engineering.
+Built by **Kola Olatunde**, Cloud and Application Security Engineer, as part of a 38-agent secure AI portfolio. 
 
 MIT license. All data is made up.
