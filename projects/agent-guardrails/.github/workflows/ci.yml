@@ -60,8 +60,16 @@ jobs:
         run: bandit -q -r src
       - name: Semgrep
         run: semgrep scan --config p/python --config p/owasp-top-ten --error --metrics=off src
-      - name: pip-audit
-        run: pip-audit
+      # Audit only what ships with the package, in a clean environment.
+      # The scanning tools above have their own dependencies; those are CI-only
+      # and are kept up to date by Dependabot, not shipped to users.
+      - name: pip-audit (package dependencies only)
+        run: |
+          python -m venv /tmp/pkg
+          /tmp/pkg/bin/pip install -q .
+          /tmp/pkg/bin/pip freeze --exclude-editable | grep -vi '^agent[-_]guardrails' > /tmp/pkg-requirements.txt
+          cat /tmp/pkg-requirements.txt
+          pip-audit -r /tmp/pkg-requirements.txt
       - name: Build package
         run: python -m build
 
