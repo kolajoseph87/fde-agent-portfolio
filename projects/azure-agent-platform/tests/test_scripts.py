@@ -17,7 +17,7 @@ from agent_platform import names
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
 LIB = SCRIPTS / "lib.sh"
-RUNNABLE = sorted(p for p in SCRIPTS.glob("*.sh") if p.name != "lib.sh")
+RUNNABLE = sorted([*(p for p in SCRIPTS.glob("*.sh") if p.name != "lib.sh"), *ROOT.glob("apps/*/*.sh")])
 BASH = shutil.which("bash")
 
 needs_bash = pytest.mark.skipif(BASH is None, reason="bash not installed")
@@ -109,13 +109,33 @@ def test_vault_opens_only_in_the_helper():
 def test_min_replicas_one_only_in_the_test_helper():
     users = sorted(p.name for p in SCRIPTS.glob("*.sh") if "--min-replicas 1" in text(p))
     assert users == ["app-test.sh"]
-    assert "trap turn_off EXIT" in text(SCRIPTS / "app-test.sh")
+    assert re.search(r"cleanup\(\) \{ kv_close; turn_off; \}", text(SCRIPTS / "app-test.sh"))
+    assert "trap cleanup EXIT INT TERM" in text(SCRIPTS / "app-test.sh")
 
 
 def test_platform_up_proves_the_vault_dns_record():
     body = text(SCRIPTS / "platform-up.sh")
     assert "dns-zone-group list" in body and "record-set a show" in body
     assert "dns-zone-group show" not in body, "show can say OK when the zone group is missing"
+
+
+def test_keys_are_never_printed():
+    """Stored keys go to Key Vault and the clipboard only. Nothing may echo a key value."""
+    wrapper = text(ROOT / "apps" / "helpdesk-agent" / "deploy.sh")
+    assert "_KEY\"" not in wrapper and "shown ONCE" not in wrapper
+    lib = text(LIB)
+    body = lib[lib.index("copy_key_to_clipboard() {"):]
+    body = body[:body.index("\n}\n")]
+    assert "| clipboard_copy" in body
+    assert not re.search(r"(echo|info|say|printf '%s\\n') .*\$value", body)
+    for p in SCRIPTS.glob("*.sh"):
+        if "copy_key_to_clipboard" in text(p) and p.name != "lib.sh":
+            assert re.search(r"trap .*(kv_close|cleanup)", text(p)), p.name
+
+
+def test_retry_messages_go_to_stderr():
+    """retry runs inside $(...) to read a key: its messages must not end up in the value."""
+    assert 'trying again in 15 seconds ($n of 7)..." >&2' in text(LIB)
 
 
 def test_every_runnable_script_checks_the_subscription():

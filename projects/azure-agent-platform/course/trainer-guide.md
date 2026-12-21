@@ -52,7 +52,7 @@ IT, cloud and security staff with basic Azure and Python. No AI experience neede
 | `the current subscription is '...'` | `az account set --subscription <their portfolio subscription>` |
 | `TasksOperationsNotAllowed` on `az acr build` | Some free or trial subscriptions block registry builds. Build locally with Docker and push, or use a pay-as-you-go subscription |
 | `RoleAssignmentExists` or "principal not found" | Wait one minute and run again. The scripts retry, and are safe to re-run |
-| Self-test asks for a key they lost | Run `bash apps/helpdesk-agent/deploy.sh` again: it makes new keys |
+| Self-test asks for a key | Use `--key agent` with `app-test.sh`, or `bash scripts/app-key.sh --app helpdesk-agent --key agent`. Run `deploy.sh` again to rotate all keys |
 | `az containerapp exec` closes at once | The app has no running copy yet. `app-test.sh` waits for one; run it instead of `exec` directly |
 
 ## Answers

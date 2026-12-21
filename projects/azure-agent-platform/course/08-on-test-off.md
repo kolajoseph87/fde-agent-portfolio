@@ -47,9 +47,9 @@ return TestRun(status, code, back)
 ```bash
 python -m pytest labs/lab-08-on-test-off -q
 ```
-**In Azure:** test the helpdesk agent. It asks for the agent API key from Lesson 07 (typed, not shown):
+**In Azure:** test the helpdesk agent. `--key agent` copies the stored agent key to your clipboard just before the test asks for it. Paste it with Cmd+V:
 ```bash
-bash scripts/app-test.sh --app helpdesk-agent
+bash scripts/app-test.sh --app helpdesk-agent --key agent
 ```
 You should see `5 of 5 checks passed`, and then `Off: helpdesk-agent is back to min replicas 0`.
 
@@ -62,7 +62,7 @@ It must say `0`.
 ## 4. Attack
 Be the tired engineer. Start the test, and press **Ctrl+C** while it says "Waiting for a running copy":
 ```bash
-bash scripts/app-test.sh --app helpdesk-agent
+bash scripts/app-test.sh --app helpdesk-agent --key agent
 ```
 You still see `Off: helpdesk-agent is back to min replicas 0`. The trap did its job.
 

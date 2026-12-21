@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.0 (2026-12-20)
+- API keys are no longer printed. `apps/helpdesk-agent/deploy.sh` stores them in Key Vault (`<app>--key-<name>`, 90-day expiry, the app cannot read them). New `scripts/app-key.sh` copies one to the clipboard for 60 seconds; `app-test.sh --key agent` does it right before the test.
+
 ## 0.2.0 (2026-12-20)
 - Fix: `platform-up.sh` could skip the Key Vault DNS zone group, so the vault name had no private address and apps failed with "Unable to get value using Managed identity". It now counts the zone group with `list` and proves the DNS record exists before it finishes.
 - New check NET-9: the vault name points to its private endpoint (31 rules).

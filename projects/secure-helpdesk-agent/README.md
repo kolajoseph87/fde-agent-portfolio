@@ -102,7 +102,7 @@ Ticket 1003 is an MFA move. The agent finds the fix and queues `reset_mfa` for a
 ```bash
 cd ../azure-agent-platform
 bash apps/helpdesk-agent/deploy.sh
-bash scripts/app-test.sh --app helpdesk-agent
+bash scripts/app-test.sh --app helpdesk-agent --key agent
 ```
 
 **Stand-alone** (older way: builds a full private stack just for this app). Check you are on the right subscription, then deploy. The script asks you to confirm the subscription.

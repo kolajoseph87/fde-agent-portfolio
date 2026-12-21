@@ -81,7 +81,7 @@ LAB_SOLUTION=1 python -m pytest labs -q
 ```bash
 bash scripts/platform-up.sh
 bash apps/helpdesk-agent/deploy.sh
-bash scripts/app-test.sh --app helpdesk-agent
+bash scripts/app-test.sh --app helpdesk-agent --key agent
 bash scripts/platform-check.sh
 ```
 | Script | What it does |
@@ -89,6 +89,7 @@ bash scripts/platform-check.sh
 | `scripts/platform-up.sh` | Builds the platform once. Safe to re-run: makes only what is missing, puts security settings back |
 | `scripts/app-deploy.sh` | Deploys or updates one app: identity, image build, secrets, roles, internal app at min replicas 0 |
 | `scripts/app-test.sh` | On, test, off: runs the app's self-test inside the container, always turns it off again |
+| `scripts/app-key.sh` | Copies one of an app's stored keys to your clipboard for 60 seconds. Keys are never shown on screen |
 | `scripts/platform-check.sh` | Read-only snapshot and 31 checks. `--rg` checks any resource group |
 | `scripts/app-remove.sh` | Removes one app, its roles, secrets and identity |
 | `scripts/platform-down.sh` | Deletes everything (30 to 45 minutes) |

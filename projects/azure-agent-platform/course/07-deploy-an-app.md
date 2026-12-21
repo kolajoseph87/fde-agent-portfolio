@@ -33,13 +33,17 @@ Step 1. Get the newest code:
 ```bash
 git pull --ff-only
 ```
-Step 2. Run the wrapper. It makes 3 new API keys, stores only their hashes, and calls `app-deploy.sh`:
+Step 2. Run the wrapper. It makes 3 new API keys, gives the app only their hashes, and stores the keys themselves in Key Vault for you:
 ```bash
 bash apps/helpdesk-agent/deploy.sh
 ```
 It takes about 5 minutes (the image build is most of it).
 
-Step 3. At the end it shows 3 API keys **once**. Save them in your password manager now. Never paste them into a chat.
+Step 3. The keys are **never shown on screen**. They are in Key Vault as `helpdesk-agent--key-agent`, `--key-approver-1` and `--key-approver-2`, and expire in 90 days. The app has no role on them, so it cannot read them. When you need one, copy it to your clipboard for 60 seconds:
+```bash
+bash scripts/app-key.sh --app helpdesk-agent --key agent
+```
+Why not just print it? Anything printed ends up in terminal history, screen shares and copy-paste into chats. A key that is never shown cannot leak that way.
 
 Step 4. Look at what was made:
 ```bash

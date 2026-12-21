@@ -80,9 +80,46 @@ retry() {
   until "$@"; do
     n=$((n + 1))
     [ "$n" -ge 8 ] && return 1
-    info "not ready yet, trying again in 15 seconds ($n of 7)..."
+    info "not ready yet, trying again in 15 seconds ($n of 7)..." >&2
     sleep 15
   done
+}
+
+# An ISO date N days from now (macOS and Linux).
+date_in_days() {
+  date -u -v+"$1"d +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d "+$1 days" +%Y-%m-%dT%H:%M:%SZ
+}
+
+clipboard_copy() {
+  if command -v pbcopy >/dev/null 2>&1; then pbcopy
+  elif command -v wl-copy >/dev/null 2>&1; then wl-copy
+  elif command -v xclip >/dev/null 2>&1; then xclip -selection clipboard
+  else return 1; fi
+}
+
+clipboard_read() {
+  if command -v pbpaste >/dev/null 2>&1; then pbpaste
+  elif command -v wl-paste >/dev/null 2>&1; then wl-paste
+  elif command -v xclip >/dev/null 2>&1; then xclip -selection clipboard -o
+  else return 1; fi
+}
+
+# Copy the stored key <app>--key-<name> to the clipboard for 60 seconds. Never prints it.
+# The caller must have "trap kv_close" (or a cleanup that calls it) set.
+CLIPBOARD_SECONDS=60
+copy_key_to_clipboard() {
+  local name="$1--key-$2" value
+  printf '' | clipboard_copy 2>/dev/null || die "no clipboard tool found (pbcopy, wl-copy or xclip). The key is never printed, so one is needed."
+  kv_open_for_me
+  value="$(retry az keyvault secret show --vault-name "$KV" -n "$name" --query value -o tsv)" \
+    || die "could not read $name. Was the app deployed with stored keys?"
+  kv_close
+  [ -n "$value" ] || die "$name is empty"
+  printf '%s' "$value" | clipboard_copy
+  ( sleep "$CLIPBOARD_SECONDS"
+    if [ "$(clipboard_read 2>/dev/null)" = "$value" ]; then printf '' | clipboard_copy; fi ) >/dev/null 2>&1 &
+  value=""
+  info "copied $name to your clipboard. Paste it with Cmd+V. It is cleared in $CLIPBOARD_SECONDS seconds."
 }
 
 # Give a role once. No Graph lookup, so it works right after a new identity is made.
