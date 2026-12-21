@@ -1,5 +1,5 @@
-"""LAB START FILE. Fill in every TODO, then run this lab's tests.
-The answer is in app/agent.py.
+"""LAB START FILE (lab 04), finished.
+The answer to compare with is in app/agent.py.
 
 The agent loop: perceive -> plan -> act -> (repeat) -> answer.
 
@@ -48,16 +48,63 @@ class Agent:
         self.output_guard = OutputGuard(canary=CANARY)
 
     def run(self, message: str, role: str, actor: str, request_id: str) -> dict[str, Any]:
-        # TODO: 1. if not self.budget.allow(actor): write 'token_budget_exceeded' and return the OVER_BUDGET dict (reason 'token_budget')
-        # TODO: 2. clean = self.input_guard.check(message); on GuardError write 'input_blocked' and return blocked (reason 'input')
-        # TODO: 3. write 'request'; make ctx = Context(...) and steps = StepBudget(...)
-        # TODO: 4. loop: steps.tick() (BudgetExceeded -> 'step_limit_reached', stop); raw = planner.next_step(ctx); add usage; charge the budget
-        # TODO: 5. plan = parse_plan(raw); a final plan ends the loop with its answer
-        # TODO: 6. outcome = self.policy.call(...).to_dict(); sanitize it; if flagged write 'indirect_injection_removed'
-        # TODO: 7. append Step(..., result=wrap_untrusted(name, outcome)) to ctx.steps and outcome to the trace
-        # TODO: 8. after the loop: self.output_guard.check(answer); on GuardError write 'output_blocked'
-        # TODO: 9. write 'answer' with the usage, and return {answer, steps, blocked: False, usage}
-        raise NotImplementedError("TODO: write run()")
+        if not self.budget.allow(actor):
+            self.audit.write("token_budget_exceeded", actor, request_id)
+            return {"answer": OVER_BUDGET, "steps": [], "blocked": True, "reason": "token_budget"}
+
+        try:
+            clean = self.input_guard.check(message)
+        except GuardError as e:
+            self.audit.write("input_blocked", actor, request_id, reason=str(e), chars=len(message))
+            return {"answer": str(e), "steps": [], "blocked": True, "reason": "input"}
+
+        self.audit.write("request", actor, request_id, message=clean[:300])
+        ctx = Context(user_message=clean, tools=self.policy.catalog(role))
+        steps = StepBudget(max_steps=self.s.max_steps, max_seconds=self.s.max_seconds)
+        trace: list[dict[str, Any]] = []
+        usage = Usage()
+        answer = STOPPED
+
+        while True:
+            try:
+                steps.tick()
+            except BudgetExceeded as e:
+                self.audit.write("step_limit_reached", actor, request_id, reason=str(e))
+                break
+
+            raw = self.planner.next_step(ctx)
+            usage.add(self.planner.last_usage)
+            if self.budget.charge(actor, self.planner.last_usage.total) == 0:
+                self.audit.write("token_budget_exceeded", actor, request_id, tokens=usage.total)
+                answer = OVER_BUDGET
+                break
+
+            plan = parse_plan(raw)
+            if plan["action"] != "tool":
+                answer = str(plan["answer"])
+                break
+
+            name, args = plan["tool"], plan["args"]
+            outcome = self.policy.call(role, actor, name, args, request_id).to_dict()
+            outcome, flagged = sanitize(outcome, self.input_guard)
+            if flagged:
+                self.audit.write("indirect_injection_removed", actor, request_id, tool=name)
+            ctx.steps.append(Step(tool=name, args=args, result=wrap_untrusted(name, outcome)))
+            trace.append(outcome)
+
+        try:
+            answer = self.output_guard.check(answer)
+        except GuardError as e:
+            self.audit.write("output_blocked", actor, request_id, reason=str(e))
+            answer = str(e)
+
+        spent = {
+            "input_tokens": usage.input_tokens,
+            "output_tokens": usage.output_tokens,
+            "cost_usd": cost_usd(usage, self.s.price_in_per_mtok, self.s.price_out_per_mtok),
+        }
+        self.audit.write("answer", actor, request_id, chars=len(answer), **spent)
+        return {"answer": answer, "steps": trace, "blocked": False, "usage": spent}
 
 
 def build_agent(settings: Settings) -> Agent:
