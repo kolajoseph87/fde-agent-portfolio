@@ -8,7 +8,7 @@ A Python package called `agent-guardrails`. It is a safety kit that any AI agent
 
 ## What you need
 - A Mac (Terminal) or Windows with WSL (Ubuntu)
-- Python 3.11 or newer: check with `python3 --version`
+- Python 3.11 or newer: check with `python3 --version` (Anaconda's Python is often older; see Step 2)
 - Git: check with `git --version`
 - A code editor, such as VS Code
 - No AI account or API key. Everything runs on your own computer.
@@ -21,10 +21,23 @@ git clone https://github.com/kolajoseph87/agent-guardrails.git
 cd agent-guardrails
 ```
 
-**Step 2.** Make a private Python space for this project (a "virtual environment").
+**Step 2.** Make a private Python space for this project (a "virtual environment"), using Python 3.11 or newer.
+
+If your prompt starts with `(base)`, you are inside Anaconda, which often has an older Python. Leave it first:
 ```bash
-python3 -m venv .venv
+conda deactivate                              # only if you see (base)
+conda config --set auto_activate_base false   # optional: stop (base) turning on every time
+```
+On a Mac, install a current Python with Homebrew if you don't have one:
+```bash
+brew install python@3.13
+```
+Now make the virtual environment with that Python:
+```bash
+python3.13 -m venv .venv        # on WSL/Ubuntu: python3 -m venv .venv (check python3 --version first)
 source .venv/bin/activate
+python --version                # must say 3.11 or higher
+pip install --upgrade pip
 ```
 You will see `(.venv)` at the start of your prompt. Run `source .venv/bin/activate` again each time you open a new terminal.
 
