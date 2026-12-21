@@ -1,4 +1,4 @@
-"""Lab 06: build the output guard. Run: pytest labs/lab-06-output-guard -q"""
+"""Lab 06: build the output guard. Run: python -m pytest labs/lab-06-output-guard -q"""
 
 from __future__ import annotations
 

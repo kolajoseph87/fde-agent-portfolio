@@ -71,7 +71,7 @@ Notice step 6: we log only the error **type**, never the error text. Error messa
 
 ## 3. Test
 ```bash
-pytest labs/lab-04-tool-rules -q
+python -m pytest labs/lab-04-tool-rules -q
 ```
 You should see `11 passed`.
 

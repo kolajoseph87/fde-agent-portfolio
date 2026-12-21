@@ -41,7 +41,7 @@ Read the output. Each line shows an attack and which safety part stopped it.
 ## 3. Test
 Run the full test suite once, so you know your setup works:
 ```bash
-pytest -q
+python -m pytest -q
 ```
 
 ## 4. Attack

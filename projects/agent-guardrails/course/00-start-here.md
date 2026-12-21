@@ -48,9 +48,11 @@ pip install -e . pytest
 
 **Step 4.** Check that it works.
 ```bash
-pytest -q
+python -m pytest -q
 ```
 You should see `42 passed`.
+
+**Tip:** always run tests as `python -m pytest`, not just `pytest`. If Anaconda or another Python is installed, plain `pytest` may run the wrong copy and fail with errors like `cannot import name 'UTC'`. `python -m pytest` always uses the Python in your `.venv`.
 
 ## How every lesson works
 Each lesson has the same 7 steps:
@@ -68,7 +70,7 @@ Each lesson has the same 7 steps:
 ## How to check your work
 Each lab has its own tests. For example, for Lesson 02:
 ```bash
-pytest labs/lab-02-input-guard -q
+python -m pytest labs/lab-02-input-guard -q
 ```
 At first the tests fail. That is normal. Your job is to make them pass.
 

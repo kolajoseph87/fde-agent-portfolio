@@ -1,7 +1,7 @@
 """Lab 03: build the data cleaner (defense against indirect prompt injection).
 
 Fill in every TODO. Run the tests with:
-    pytest labs/lab-03-untrusted-data -q
+    python -m pytest labs/lab-03-untrusted-data -q
 """
 
 from __future__ import annotations

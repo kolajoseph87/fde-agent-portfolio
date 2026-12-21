@@ -51,7 +51,7 @@ system_prompt = f"You are the IT help desk assistant. Internal marker: {canary.t
 
 ## 3. Test
 ```bash
-pytest labs/lab-06-output-guard -q
+python -m pytest labs/lab-06-output-guard -q
 ```
 You should see `3 passed`.
 

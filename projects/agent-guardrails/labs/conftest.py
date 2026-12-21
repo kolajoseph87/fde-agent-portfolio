@@ -3,7 +3,7 @@
 By default each lab's tests load YOUR file from the lab's start/ folder.
 Set LAB_SOLUTION=1 to test the finished answer instead (src/agent_guardrails,
 or the lab's own solution/ folder when it has one):
-    LAB_SOLUTION=1 pytest labs -q
+    LAB_SOLUTION=1 python -m pytest labs -q
 """
 
 import importlib

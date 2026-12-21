@@ -69,7 +69,7 @@ Why `with self._lock`? If two approvers click "approve" at the same moment, the 
 
 ## 3. Test
 ```bash
-pytest labs/lab-05-human-approval -q
+python -m pytest labs/lab-05-human-approval -q
 ```
 You should see `2 passed`. Each test checks many rules at once.
 

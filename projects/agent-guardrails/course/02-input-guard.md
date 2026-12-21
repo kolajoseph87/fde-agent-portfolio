@@ -57,7 +57,7 @@ r"<\s*/?\s*\|?\s*(system|assistant|tool|im_start|im_end)\s*\|?\s*>",
 
 ## 3. Test
 ```bash
-pytest labs/lab-02-input-guard -q
+python -m pytest labs/lab-02-input-guard -q
 ```
 Keep going until you see `19 passed`. Read each failing test name: it tells you what is missing.
 

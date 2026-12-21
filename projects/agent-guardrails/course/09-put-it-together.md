@@ -63,7 +63,7 @@ def run(self, message, role="analyst", actor="analyst-1"):
 
 ## 3. Test
 ```bash
-pytest labs/lab-09-put-it-together -q
+python -m pytest labs/lab-09-put-it-together -q
 ```
 You should see `7 passed`. Then run it and read the story:
 ```bash

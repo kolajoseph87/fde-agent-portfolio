@@ -41,7 +41,7 @@ def allow(self, key):
 
 ## 3. Test
 ```bash
-pytest labs/lab-08-limits -q
+python -m pytest labs/lab-08-limits -q
 ```
 You should see `2 passed`.
 

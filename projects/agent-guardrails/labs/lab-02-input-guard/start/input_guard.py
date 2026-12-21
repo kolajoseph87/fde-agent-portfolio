@@ -1,7 +1,7 @@
 """Lab 02: build the input guard.
 
 Fill in every TODO. Run the tests with:
-    pytest labs/lab-02-input-guard -q
+    python -m pytest labs/lab-02-input-guard -q
 """
 
 from __future__ import annotations

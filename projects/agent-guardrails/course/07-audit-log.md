@@ -56,7 +56,7 @@ def verify(self):
 
 ## 3. Test
 ```bash
-pytest labs/lab-07-audit-log -q
+python -m pytest labs/lab-07-audit-log -q
 ```
 You should see `2 passed`. The tests edit a line and delete a line, then check that `verify()` catches both.
 

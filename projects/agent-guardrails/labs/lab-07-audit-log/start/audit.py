@@ -1,4 +1,4 @@
-"""Lab 07: build the tamper-evident audit log. Run: pytest labs/lab-07-audit-log -q"""
+"""Lab 07: build the tamper-evident audit log. Run: python -m pytest labs/lab-07-audit-log -q"""
 
 from __future__ import annotations
 

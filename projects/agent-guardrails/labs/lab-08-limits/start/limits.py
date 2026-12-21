@@ -1,4 +1,4 @@
-"""Lab 08: build the limits. Run: pytest labs/lab-08-limits -q"""
+"""Lab 08: build the limits. Run: python -m pytest labs/lab-08-limits -q"""
 
 from __future__ import annotations
 

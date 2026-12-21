@@ -6,12 +6,12 @@ Each lab folder has:
 
 Run one lab's tests:
 ```bash
-pytest labs/lab-02-input-guard -q
+python -m pytest labs/lab-02-input-guard -q
 ```
 
 Check the finished answers (this is what CI runs):
 ```bash
-LAB_SOLUTION=1 pytest labs -q
+LAB_SOLUTION=1 python -m pytest labs -q
 ```
 
 The answers live in `src/agent_guardrails/`.

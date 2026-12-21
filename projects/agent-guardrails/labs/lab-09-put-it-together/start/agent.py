@@ -1,6 +1,6 @@
 """Lab 09: build a small IT help desk agent that uses every guardrail.
 
-Fill in SafeAgent.run(). Run the tests: pytest labs/lab-09-put-it-together -q
+Fill in SafeAgent.run(). Run the tests: python -m pytest labs/lab-09-put-it-together -q
 
 The "model" here is fake and gullible: it does whatever the text tells it.
 That is on purpose. If this agent is safe with a gullible model, the safety

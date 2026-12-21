@@ -17,7 +17,7 @@ IT and security staff with basic Python. No AI experience needed.
 ## How students hand in work
 1. Each student forks the repo on GitHub, so they have their own copy.
 2. They work in their fork and push when a lab passes.
-3. They send you the link. You run `pytest labs/lab-0X-... -q` on their fork, or read the output of their GitHub Actions run.
+3. They send you the link. You run `python -m pytest labs/lab-0X-... -q` on their fork, or read the output of their GitHub Actions run.
 
 ## Check-in questions for each week
 - What did this guardrail stop, and what can still get past it?

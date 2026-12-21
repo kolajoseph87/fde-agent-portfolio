@@ -55,8 +55,8 @@ git clone https://github.com/kolajoseph87/agent-guardrails.git && cd agent-guard
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e . pytest
 python labs/lab-09-put-it-together/solution/agent.py     # the full agent, every attack stopped
-pytest -q                                                # 42 package tests
-LAB_SOLUTION=1 pytest labs -q                            # 49 lab tests
+python -m pytest -q                                                # 42 package tests
+LAB_SOLUTION=1 python -m pytest labs -q                            # 49 lab tests
 ```
 
 ## Use it in your own agent

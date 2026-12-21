@@ -1,4 +1,4 @@
-"""Lab 05: build human approval. Fill in pending() and decide(). Run: pytest labs/lab-05-human-approval -q"""
+"""Lab 05: build human approval. Fill in pending() and decide(). Run: python -m pytest labs/lab-05-human-approval -q"""
 
 from __future__ import annotations
 

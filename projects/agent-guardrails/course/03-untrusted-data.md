@@ -46,7 +46,7 @@ def wrap_untrusted(source, data):
 
 ## 3. Test
 ```bash
-pytest labs/lab-03-untrusted-data -q
+python -m pytest labs/lab-03-untrusted-data -q
 ```
 You should see `3 passed`.
 

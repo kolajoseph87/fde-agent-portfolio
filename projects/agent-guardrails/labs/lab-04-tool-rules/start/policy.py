@@ -1,4 +1,4 @@
-"""Lab 04: build the tool rules. Fill in call(). Run: pytest labs/lab-04-tool-rules -q"""
+"""Lab 04: build the tool rules. Fill in call(). Run: python -m pytest labs/lab-04-tool-rules -q"""
 
 from __future__ import annotations
 
