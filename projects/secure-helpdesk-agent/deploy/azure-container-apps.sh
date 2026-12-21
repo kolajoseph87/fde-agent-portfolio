@@ -51,6 +51,14 @@ echo "Subscription: $(az account show --query name -o tsv)"
 read -r -p "Deploy into this subscription? Type yes: " ok
 [ "$ok" = "yes" ] || { echo "Stopped."; exit 1; }
 
+# Safe re-runs: never deploy on top of an old attempt (each run makes new random names).
+if [ "$(az group exists -n "$RG")" = "true" ]; then
+  echo "Resource group $RG already exists from an earlier run."
+  echo "Delete it first, wait until it is gone, then run this script again:"
+  echo "  az group delete -n $RG --yes"
+  exit 1
+fi
+
 az extension add --name containerapp --upgrade --only-show-errors
 for ns in Microsoft.App Microsoft.OperationalInsights Microsoft.Network Microsoft.KeyVault Microsoft.ContainerRegistry; do
   az provider register --namespace "$ns" --wait
