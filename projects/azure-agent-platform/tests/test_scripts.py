@@ -139,6 +139,12 @@ def test_secret_references_are_versioned():
     assert "SECRETS_UPDATED_AT" in body
 
 
+def test_build_context_option_is_safe():
+    body = text(SCRIPTS / "app-deploy.sh")
+    assert '-f "$DOCKERFILE" "$CONTEXT"' in body
+    assert '"$DOCKERFILE" != *..*' in body, "the Dockerfile path must stay inside the context"
+
+
 def test_retry_messages_go_to_stderr():
     """retry runs inside $(...) to read a key: its messages must not end up in the value."""
     assert 'trying again in 15 seconds ($n of 7)..." >&2' in text(LIB)

@@ -17,6 +17,9 @@
 #   --env NAME=VALUE       a plain setting. Repeat for more. Names that look secret are refused.
 #   --secret NAME          a secret. You type the value (hidden). Repeat for more.
 #   --secret NAME=@FILE    a secret read from a file (for scripts). The file is never changed.
+#   --context DIR          build context (default: --source). Use the parent folder when the
+#                          image needs files next to the app, like a shared package
+#   --dockerfile PATH      Dockerfile path inside the context (default: Dockerfile)
 #   --max-replicas N       default 1
 #   --cpu N --memory N     default 0.5 and 1.0Gi
 #
@@ -28,7 +31,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=scripts/lib.sh
 source "$HERE/lib.sh"
 
-APP=""; SOURCE=""; PORT=8000; MAX_REPLICAS=1; CPU=0.5; MEMORY=1.0Gi
+APP=""; SOURCE=""; CONTEXT=""; DOCKERFILE="Dockerfile"; PORT=8000; MAX_REPLICAS=1; CPU=0.5; MEMORY=1.0Gi
 PLAIN_ENVS=(); SECRET_SPECS=()
 
 usage() { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
@@ -36,6 +39,8 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --app) APP="${2:-}"; shift 2 ;;
     --source) SOURCE="${2:-}"; shift 2 ;;
+    --context) CONTEXT="${2:-}"; shift 2 ;;
+    --dockerfile) DOCKERFILE="${2:-}"; shift 2 ;;
     --port) PORT="${2:-}"; shift 2 ;;
     --env) PLAIN_ENVS+=("${2:-}"); shift 2 ;;
     --secret) SECRET_SPECS+=("${2:-}"); shift 2 ;;
@@ -49,7 +54,10 @@ done
 
 say "Checking the inputs"
 valid_app_name "$APP" || die "--app must be 3 to 24 lowercase letters, digits or single dashes"
-[ -n "$SOURCE" ] && [ -f "$SOURCE/Dockerfile" ] || die "--source must be a folder with a Dockerfile"
+[ -n "$SOURCE" ] && [ -d "$SOURCE" ] || die "--source must be the app's folder"
+CONTEXT="${CONTEXT:-$SOURCE}"
+[[ "$DOCKERFILE" != /* && "$DOCKERFILE" != *..* ]] || die "--dockerfile must be a path inside the context"
+[ -f "$CONTEXT/$DOCKERFILE" ] || die "no Dockerfile at $CONTEXT/$DOCKERFILE"
 [[ "$PORT" =~ ^[0-9]{2,5}$ ]] || die "--port must be a number"
 [[ "$MAX_REPLICAS" =~ ^[1-9][0-9]?$ ]] || die "--max-replicas must be 1 to 99"
 
@@ -108,10 +116,10 @@ ID_PRINCIPAL="$(az identity show -g "$RG" -n "$IDENTITY" --query principalId -o 
 ID_CLIENT="$(az identity show -g "$RG" -n "$IDENTITY" --query clientId -o tsv)"
 grant "$ID_PRINCIPAL" ServicePrincipal "AcrPull" "$ACR_ID"
 
-say "Building the image in Azure (from $SOURCE)"
+say "Building the image in Azure (context $CONTEXT, Dockerfile $DOCKERFILE)"
 TAG="$(git -C "$SOURCE" rev-parse --short HEAD 2>/dev/null || date +%Y%m%d%H%M%S)"
 if [ -n "$(git -C "$SOURCE" status --porcelain 2>/dev/null)" ]; then TAG="$TAG-dirty-$(date +%Y%m%d%H%M%S)"; fi
-az acr build -r "$ACR" -t "$APP:$TAG" "$SOURCE" -o none
+az acr build -r "$ACR" -t "$APP:$TAG" -f "$DOCKERFILE" "$CONTEXT" -o none
 IMAGE="$ACR.azurecr.io/$APP:$TAG"
 info "image: $IMAGE"
 

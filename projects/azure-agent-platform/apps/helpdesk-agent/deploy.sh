@@ -22,6 +22,8 @@ source "$ROOT/scripts/lib.sh"
 APP="helpdesk-agent"
 SOURCE="${1:-$(cd "$ROOT/.." && pwd)/secure-helpdesk-agent}"
 [ -f "$SOURCE/Dockerfile" ] && [ -f "$SOURCE/scripts/selftest.py" ] || die "secure-helpdesk-agent not found at $SOURCE"
+CONTEXT="$(cd "$SOURCE/.." && pwd)"
+[ -f "$CONTEXT/.dockerignore" ] && [ -d "$CONTEXT/agent-guardrails" ] || die "expected agent-guardrails and .dockerignore next to $SOURCE"
 require_tools openssl curl
 use_portfolio_subscription
 
@@ -42,6 +44,7 @@ hash_key() { printf '%s' "$1" | sha256_hex; }
    "$(hash_key "$(cat "$TMP_DIR/key-approver-2")")" > "$TMP_DIR/hashes")
 
 bash "$ROOT/scripts/app-deploy.sh" --app "$APP" --source "$SOURCE" --port 8000 \
+  --context "$CONTEXT" --dockerfile "$(basename "$SOURCE")/Dockerfile" \
   --env APP_ENV=prod --env LLM_PROVIDER=mock \
   --secret "API_KEY_HASHES=@$TMP_DIR/hashes"
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.0 (2026-12-21)
+- `app-deploy.sh --context DIR --dockerfile PATH`: build from a parent folder, so an app can install a shared package from the same repo. The helpdesk wrapper builds from `projects/`, limited by the allow-list `projects/.dockerignore`.
+
 ## 0.3.1 (2026-12-20)
 - Fix: secret references now point to the exact secret version, and an update with new secrets makes a new revision. Before, Container Apps could keep using the old value for up to 30 minutes, so new API keys were refused.
 
