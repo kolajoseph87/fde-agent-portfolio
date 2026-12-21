@@ -24,7 +24,7 @@ from typing import Any
 from agent_guardrails import AuditLog, StrictArgs, ToolPolicy
 from pydantic import Field
 
-DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "helpdesk.json"
+DATA_FILE = Path(__file__).resolve().parents[3] / "data" / "helpdesk.json"
 
 ANALYSTS = frozenset({"agent", "approver"})
 
