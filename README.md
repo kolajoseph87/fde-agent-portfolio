@@ -22,14 +22,14 @@ fde-agent-portfolio/
 ├── chapters/                    17 chapters, one folder each
 └── projects/
     ├── agent-guardrails/        safety controls inside an agent (Python package + 9-lesson course)
-    ├── secure-helpdesk-agent/   a secure IT service desk agent for a fictional hospital
+    ├── secure-helpdesk-agent/   a secure IT service desk agent for a fictional hospital (10-lesson course)
     └── azure-agent-platform/    the private Azure platform the agents run on (10-lesson course)
 ```
 
 | Project | What it proves | Course |
 | --- | --- | --- |
 | [agent-guardrails](projects/agent-guardrails) | An agent can be tricked, but its tools, approvals and logs cannot: input and output guards, deny-by-default tool rules, human approval with separation of duties, hash-chained audit log | [9 lessons](projects/agent-guardrails/course/00-start-here.md) |
-| [secure-helpdesk-agent](projects/secure-helpdesk-agent) | A real agent with those controls, red-team tests, and an API with auth, roles and rate limits | coming next |
+| [secure-helpdesk-agent](projects/secure-helpdesk-agent) | A real agent built on agent-guardrails: an API with keys, roles and limits, 12 red-team attacks stopped, 10 evals passing, a daily token budget, a safe web page, deployed privately in Azure | [10 lessons](projects/secure-helpdesk-agent/course/00-start-here.md) |
 | [azure-agent-platform](projects/azure-agent-platform) | A shared Azure platform where nothing is reachable from the internet, each app reads only its own secrets, and a checker measures 31 rules | [10 lessons](projects/azure-agent-platform/course/00-start-here.md) |
 
 ## The proof
