@@ -2,13 +2,13 @@
 #   docker build -f secure-helpdesk-agent/Dockerfile -t secure-helpdesk-agent ..
 # ../.dockerignore is an allow-list: only the files named there are sent to the build.
 # Pin the base image by digest in production (Dependabot keeps it current): python:3.13-slim@sha256:<digest>
-FROM python:3.13-slim AS build
+FROM python:3.15-slim AS build
 WORKDIR /build
 COPY agent-guardrails /build/agent-guardrails
 COPY secure-helpdesk-agent/requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt /build/agent-guardrails
 
-FROM python:3.13-slim
+FROM python:3.15-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     APP_ENV=prod \
